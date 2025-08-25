@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation Error - Recipe Hub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .error-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 40px;
+            margin: 50px auto;
+            max-width: 600px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .error-icon {
+            font-size: 80px;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+        .error-code {
+            font-size: 48px;
+            color: #e74c3c;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .error-message {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .back-button {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 10px;
+        }
+        .back-button:hover {
+            background-color: #2980b9;
+        }
+        .error-details {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            text-align: left;
+        }
+        .error-details h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .error-details ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .error-details li {
+            margin: 5px 0;
+            color: #856404;
+        }
+        .student-info {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        <div class="error-code">400</div>
+        <div class="error-message">Bad Request - Invalid data provided</div>
+        
+        <p>Something went wrong. Please check your input and try again.</p>
+        
+        <div class="error-details">
+            <h3>Common Issues:</h3>
+            <ul>
+                <li>Missing required fields (title, chef, ingredients, instructions)</li>
+                <li>Invalid meal type (must be Dinner, Breakfast, Lunch, or Snack)</li>
+                <li>Invalid difficulty level (must be Easy, Medium, or Hard)</li>
+                <li>Invalid user ID format (must be Name-ID)</li>
+                <li>Invalid date format (must be YYYY-MM-DD)</li>
+                <li>Expiration date must be after purchase date</li>
+                <li>Quantity and cost must be positive numbers</li>
+            </ul>
+        </div>
+        
+        <a href="/" class="back-button">Go to Homepage</a>
+        <a href="/api/recipes-33413126" class="back-button">View Recipes</a>
+        <a href="/api/inventory-33413126" class="back-button">View Inventory</a>
+        
+        <div class="student-info">
+            Student ID: 33413126
+        </div>
+    </div>
+</body>
+</html>
