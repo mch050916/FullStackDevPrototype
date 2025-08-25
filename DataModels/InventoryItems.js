@@ -89,8 +89,13 @@ class InventoryItems {
             return false;
         }
         
+        // Simple check for YYYY-MM-DD format
+        if (!dateString.includes('-') || dateString.split('-').length !== 3) {
+            return false;
+        }
+        
         const date = new Date(dateString);
-        return date instanceof Date && !isNaN(date) && dateString.match(/^\d{4}-\d{2}-\d{2}$/);
+        return date instanceof Date && !isNaN(date);
     }
 
     // Update inventory item

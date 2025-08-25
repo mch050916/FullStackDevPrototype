@@ -329,16 +329,16 @@ app.post('/api/delete-inventory-' + STUDENT_ID, (req, res) => {
     }
 });
 
-// 404 handler for all undefined routes
-app.use('*', (req, res) => {
-    logError('404-not-found', new Error(`Route not found: ${req.method} ${req.url}`), req);
-    res.redirect('/404-' + STUDENT_ID);
-});
-
 // Error handling middleware
 app.use((error, req, res, next) => {
     logError('server-error', error, req);
     res.redirect('/error-' + STUDENT_ID);
+});
+
+// 404 handler for all undefined routes (simplified)
+app.get('*', (req, res) => {
+    logError('404-not-found', new Error(`Route not found: ${req.method} ${req.url}`), req);
+    res.redirect('/404-' + STUDENT_ID);
 });
 
 app.listen(PORT, () => {
