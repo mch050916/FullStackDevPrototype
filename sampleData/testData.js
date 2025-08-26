@@ -1,9 +1,12 @@
+/**
+ * This is the sample data 
+ */
+
 const Recipe = require('../DataModels/recipe');
 const InventoryItems = require('../DataModels/InventoryItems');
-
-const STUDENT_NAME = 'Cheuk Hin Chester Man'; // Student name
-const STUDENT_ID = '33413126'; // Student ID
-const USER_ID = `${STUDENT_NAME}-${STUDENT_ID}`;
+const STUDENT_NAME = 'Cheuk Hin Chester Man'; 
+const STUDENT_ID = '33413126'; 
+const USER_ID = `${STUDENT_NAME}-${STUDENT_ID}`; // user id is combination of student name and id
 
 // Sample Recipes
 const sampleRecipes = [
@@ -74,8 +77,6 @@ const sampleRecipes = [
     }
 ];
     
-
-
 // Sample Inventory Items
 const sampleInventory = [
     {

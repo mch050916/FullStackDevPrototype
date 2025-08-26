@@ -1,3 +1,9 @@
+/**
+ * The server file for the web page. 
+ * Use express.js for middleware 
+ * Use path module for pathing 
+ */
+
 const express = require('express');
 const path = require('path');
 const { 
@@ -25,7 +31,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static('views'));
 app.use('/node_modules', express.static(path.join(__dirname, 'node_modules')));
 
-// Simple validation functions for year 2 level
+// Set EJS as view engine
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+// Check if Recipe is valid. 
 const validateRecipeData = (recipeData) => {
     const errors = [];
     
@@ -79,6 +89,7 @@ const validateRecipeData = (recipeData) => {
     return errors;
 };
 
+// Check if inventory item is valid 
 const validateInventoryData = (inventoryData) => {
     const errors = [];
     
@@ -143,29 +154,31 @@ const validateInventoryData = (inventoryData) => {
     return errors;
 };
 
-// Simple error logging function
+// Error logging function
 const logError = (operation, error, req) => {
     console.error(`Error in ${operation}: ${error.message}`);
     console.error(`URL: ${req.url}, Method: ${req.method}`);
 };
 
-// Basic routes for Task 4 - Application Homepage
+// Routing for Task 4 
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'index.html'));
 });
 
-// Placeholder routes for future tasks (Task 5 & 8)
+// Recipe creation form for Task 5
 app.get('/add-recipe-33413126', (req, res) => {
-    res.send(`
-        <html>
-            <head><title>Add Recipe - Coming Soon</title></head>
-            <body style="text-align: center; padding: 50px; font-family: Arial, sans-serif;">
-                <h1>🍳 Add Recipe Form</h1>
-                <p>This feature will be implemented in Task 5</p>
-                <a href="/" style="color: #3498db;">← Back to Homepage</a>
-            </body>
-        </html>
-    `);
+    res.sendFile(path.join(__dirname, 'views', 'add-recipe.html'));
+});
+
+// Recipe listing page for Task 6
+app.get('/recipes-33413126', (req, res) => {
+    try {
+        const recipes = getRecipes();
+        res.render('recipeDisplay', { recipes: recipes });
+    } catch (error) {
+        logError('get-recipes-page', error, req);
+        res.redirect('/error-' + STUDENT_ID);
+    }
 });
 
 app.get('/add-inventory-33413126', (req, res) => {
@@ -173,7 +186,7 @@ app.get('/add-inventory-33413126', (req, res) => {
         <html>
             <head><title>Add Inventory - Coming Soon</title></head>
             <body style="text-align: center; padding: 50px; font-family: Arial, sans-serif;">
-                <h1>📦 Add Inventory Item Form</h1>
+                <h1>🎒 Add Inventory Item Form</h1>
                 <p>This feature will be implemented in Task 8</p>
                 <a href="/" style="color: #3498db;">← Back to Homepage</a>
             </body>
@@ -190,8 +203,10 @@ app.get('/404-33413126', (req, res) => {
     res.status(404).sendFile(path.join(__dirname, 'views', '404Errors.html'));
 });
 
-// API Routes with error handling
-app.get('/api/recipes-' + STUDENT_ID, (req, res) => {
+// API Routes with error handlin
+
+// get all the recipes according to student id 
+app.get('/api/recipes-' + STUDENT_ID, (req, res) => { 
     try {
         const recipes = getRecipes();
         res.json(recipes);
@@ -201,6 +216,7 @@ app.get('/api/recipes-' + STUDENT_ID, (req, res) => {
     }
 });
 
+// create a new recipe 
 app.post('/api/add-recipe-' + STUDENT_ID, (req, res) => {
     try {
         const recipeData = req.body;
@@ -213,12 +229,13 @@ app.post('/api/add-recipe-' + STUDENT_ID, (req, res) => {
         }
         
         const newRecipe = addRecipe(recipeData);
-        res.redirect('/api/recipes-' + STUDENT_ID);
+        res.redirect('/recipes-33413126');
     } catch (error) {
         logError('add-recipe', error, req);
         res.redirect('/error-' + STUDENT_ID);
     }
 });
+
 
 app.get('/api/recipe-' + STUDENT_ID + '/:recipeId', (req, res) => {
     try {
@@ -236,6 +253,7 @@ app.get('/api/recipe-' + STUDENT_ID + '/:recipeId', (req, res) => {
     }
 });
 
+// get all the inventory item
 app.get('/api/inventory-' + STUDENT_ID, (req, res) => {
     try {
         const inventory = getInventory();
@@ -246,6 +264,7 @@ app.get('/api/inventory-' + STUDENT_ID, (req, res) => {
     }
 });
 
+// add a new inventory item 
 app.post('/api/add-inventory-' + STUDENT_ID, (req, res) => {
     try {
         const inventoryData = req.body;
@@ -265,6 +284,7 @@ app.post('/api/add-inventory-' + STUDENT_ID, (req, res) => {
     }
 });
 
+// get a inventory item by its id 
 app.get('/api/inventory-' + STUDENT_ID + '/:inventoryId', (req, res) => {
     try {
         const inventoryId = req.params.inventoryId;
@@ -298,7 +318,7 @@ app.post('/api/delete-recipe-' + STUDENT_ID, (req, res) => {
             return res.redirect('/404-' + STUDENT_ID);
         }
         
-        res.redirect('/api/recipes-' + STUDENT_ID);
+        res.redirect('/recipes-33413126');
     } catch (error) {
         logError('delete-recipe', error, req);
         res.redirect('/error-' + STUDENT_ID);

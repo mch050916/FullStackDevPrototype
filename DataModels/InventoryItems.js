@@ -1,3 +1,8 @@
+/** 
+ * This is the inventory items entity 
+ * This class includes all the attributes for the item 
+*/
+
 class InventoryItems {
     constructor(userId, ingredientName, quantity, unit, category, purchaseDate, expirationDate, location, cost) {
         this.inventoryId = this.generateId();
@@ -13,18 +18,19 @@ class InventoryItems {
         this.createdDate = this.getCurrentDate();
     }
 
-    // Generate inventory ID
+    // generate the inventory ID
     generateId() {
         return 'I-00000';
     }
 
-    // Get current date
+    // get the current date
     getCurrentDate() {
         const today = new Date();
         return today.toISOString().split('T')[0];
     }
 
-    // Basic validation
+    // validate the properties of the inventory item 
+    // push an error message if invalid info
     validate() {
         const errors = [];
 
@@ -83,13 +89,12 @@ class InventoryItems {
         }
     }
 
-    // Check if date is valid
+    // check if the date is valid
     isValidDate(dateString) {
         if (!dateString || typeof dateString !== 'string') {
             return false;
         }
         
-        // Simple check for YYYY-MM-DD format
         if (!dateString.includes('-') || dateString.split('-').length !== 3) {
             return false;
         }
@@ -98,7 +103,7 @@ class InventoryItems {
         return date instanceof Date && !isNaN(date);
     }
 
-    // Update inventory item
+    // Update the inventory item
     update(updates) {
         if (updates.userId) this.userId = updates.userId;
         if (updates.ingredientName) this.ingredientName = updates.ingredientName;
@@ -197,4 +202,5 @@ class InventoryItems {
     }
 }
 
+// export the InventoryItems class
 module.exports = InventoryItems;

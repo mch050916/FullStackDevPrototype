@@ -1,3 +1,8 @@
+/**
+ * This is the recipe entity 
+ * A recipe entity includes title, chef, ingredients, instructions, mealType, cuisineType, prepTime, difficulty, servings
+ */
+
 class Recipe {
     constructor(title, chef, ingredients, instructions, mealType, cuisineType, prepTime, difficulty, servings){
         this.recipeId = this.generateRecipeId();
@@ -18,7 +23,6 @@ class Recipe {
 
     // Generate recipe ID
     generateRecipeId() {
-        // This will be overridden by data management functions
         return 'R-00000';
     }
 
@@ -28,7 +32,6 @@ class Recipe {
         return today.toISOString().split('T')[0];
     }
 
-    // Basic validation for year 2 level
     validate() {
         const errors = [];
 
@@ -135,4 +138,5 @@ class Recipe {
     }
 }
 
+// Export the Recipe class
 module.exports = Recipe;
