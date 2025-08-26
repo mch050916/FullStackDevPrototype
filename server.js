@@ -181,17 +181,25 @@ app.get('/recipes-33413126', (req, res) => {
     }
 });
 
+// Recipe deletion form page for Task 7
+app.get('/delete-recipe-33413126', (req, res) => {
+    res.render('delete-recipe');
+});
+
+// Inventory addition form page for Task 8
 app.get('/add-inventory-33413126', (req, res) => {
-    res.send(`
-        <html>
-            <head><title>Add Inventory - Coming Soon</title></head>
-            <body style="text-align: center; padding: 50px; font-family: Arial, sans-serif;">
-                <h1>🎒 Add Inventory Item Form</h1>
-                <p>This feature will be implemented in Task 8</p>
-                <a href="/" style="color: #3498db;">← Back to Homepage</a>
-            </body>
-        </html>
-    `);
+    res.render('add-inventory');
+});
+
+// Inventory display page for Task 8
+app.get('/inventory-33413126', (req, res) => {
+    try {
+        const inventory = getInventory();
+        res.render('inventoryDisplay', { inventory: inventory });
+    } catch (error) {
+        logError('get-inventory-page', error, req);
+        res.redirect('/error-' + STUDENT_ID);
+    }
 });
 
 // Error pages
@@ -277,7 +285,7 @@ app.post('/api/add-inventory-' + STUDENT_ID, (req, res) => {
         }
         
         const newInventory = addInventoryItem(inventoryData);
-        res.redirect('/api/inventory-' + STUDENT_ID);
+        res.redirect('/inventory-33413126');
     } catch (error) {
         logError('add-inventory', error, req);
         res.redirect('/error-' + STUDENT_ID);
@@ -301,23 +309,43 @@ app.get('/api/inventory-' + STUDENT_ID + '/:inventoryId', (req, res) => {
     }
 });
 
-// Delete recipe endpoint
+// Delete recipe endpoint 
 app.post('/api/delete-recipe-' + STUDENT_ID, (req, res) => {
     try {
         const { recipeId } = req.body;
         
+        // Validate recipe ID format
         if (!recipeId) {
             logError('delete-recipe-validation', new Error('Recipe ID is required'), req);
             return res.redirect('/error-' + STUDENT_ID);
         }
         
-        const deletedRecipe = deleteRecipe(recipeId);
+        // Check if recipe ID matches the expected format
+        const pattern = /^R-\d{5}$/;
+        if (!pattern.test(recipeId)) {
+            logError('delete-recipe-format', new Error(`Invalid recipe ID format: ${recipeId}`), req);
+            return res.redirect('/error-' + STUDENT_ID);
+        }
         
-        if (!deletedRecipe) {
+        // Check if recipe exists before deletion
+        const existingRecipe = findRecipeById(recipeId);
+        if (!existingRecipe) {
             logError('delete-recipe-not-found', new Error(`Recipe with ID ${recipeId} not found`), req);
             return res.redirect('/404-' + STUDENT_ID);
         }
         
+        // Delete the recipe
+        const deletedRecipe = deleteRecipe(recipeId);
+        
+        if (!deletedRecipe) {
+            logError('delete-recipe-failed', new Error(`Failed to delete recipe with ID ${recipeId}`), req);
+            return res.redirect('/error-' + STUDENT_ID);
+        }
+        
+        // Log successful deletion
+        console.log(`Recipe deleted successfully: ${deletedRecipe.title} (${deletedRecipe.recipeId})`);
+        
+        // Redirect to recipe list with success feedback
         res.redirect('/recipes-33413126');
     } catch (error) {
         logError('delete-recipe', error, req);
@@ -342,7 +370,7 @@ app.post('/api/delete-inventory-' + STUDENT_ID, (req, res) => {
             return res.redirect('/404-' + STUDENT_ID);
         }
         
-        res.redirect('/api/inventory-' + STUDENT_ID);
+        res.redirect('/inventory-33413126');
     } catch (error) {
         logError('delete-inventory', error, req);
         res.redirect('/error-' + STUDENT_ID);
