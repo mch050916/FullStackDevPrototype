@@ -202,6 +202,11 @@ app.get('/inventory-33413126', (req, res) => {
     }
 });
 
+// Inventory deletion form page (Task 10)
+app.get('/delete-inventory-33413126', (req, res) => {
+    res.render('delete-inventory');
+});
+
 // Error pages
 app.get('/error-33413126', (req, res) => {
     res.status(400).sendFile(path.join(__dirname, 'views', 'error.html'));
@@ -353,23 +358,43 @@ app.post('/api/delete-recipe-' + STUDENT_ID, (req, res) => {
     }
 });
 
-// Delete inventory item endpoint
+// Delete inventory item endpoint (Task 10)
 app.post('/api/delete-inventory-' + STUDENT_ID, (req, res) => {
     try {
         const { inventoryId } = req.body;
         
+        // Validate inventory ID format
         if (!inventoryId) {
             logError('delete-inventory-validation', new Error('Inventory ID is required'), req);
             return res.redirect('/error-' + STUDENT_ID);
         }
         
-        const deletedInventory = deleteInventoryItem(inventoryId);
+        // Check if inventory ID matches the expected format
+        const pattern = /^I-\d{5}$/;
+        if (!pattern.test(inventoryId)) {
+            logError('delete-inventory-format', new Error(`Invalid inventory ID format: ${inventoryId}`), req);
+            return res.redirect('/error-' + STUDENT_ID);
+        }
         
-        if (!deletedInventory) {
+        // Check if inventory item exists before deletion
+        const existingInventory = findInventoryById(inventoryId);
+        if (!existingInventory) {
             logError('delete-inventory-not-found', new Error(`Inventory item with ID ${inventoryId} not found`), req);
             return res.redirect('/404-' + STUDENT_ID);
         }
         
+        // Delete the inventory item
+        const deletedInventory = deleteInventoryItem(inventoryId);
+        
+        if (!deletedInventory) {
+            logError('delete-inventory-failed', new Error(`Failed to delete inventory item with ID ${inventoryId}`), req);
+            return res.redirect('/error-' + STUDENT_ID);
+        }
+        
+        // Log successful deletion
+        console.log(`Inventory item deleted successfully: ${deletedInventory.ingredientName} (${deletedInventory.inventoryId})`);
+        
+        // Redirect to inventory list with success feedback
         res.redirect('/inventory-33413126');
     } catch (error) {
         logError('delete-inventory', error, req);
