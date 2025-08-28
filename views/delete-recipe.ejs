@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Delete Recipe - Recipe Hub</title>
     <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <!-- Colour and the font of the page -->
     <style>
         body {
             background-color: white;
@@ -111,17 +112,18 @@
     </style>
 </head>
 <body>
+    <!-- Content of the page starts here -->
     <div class="container">
         <div class="header">
             <h1>🗑️ Delete Recipe</h1>
             <p>Remove a recipe from your collection</p>
         </div>
-
+         <!-- Warning -->
         <div class="warning-box">
             <h4>⚠️ Warning</h4>
             <p>This action cannot be undone. The recipe will be permanently deleted from your collection.</p>
         </div>
-
+         <!-- User enter recipe id here -->
         <form action="/api/delete-recipe-33413126" method="POST">
             <div class="form-group">
                 <label for="recipeId" class="form-label">Recipe ID to Delete </label>
@@ -129,18 +131,19 @@
                        placeholder="e.g., R-00001" pattern="R-\d{5}">
                 <small class="form-text text-muted">Enter the Recipe ID (format: R-00001, R-00002, etc.)</small>
             </div>
-
+             <!--Confirm button -->
             <div class="form-group" style="text-align: center; margin-top: 30px;">
                 <button type="submit" class="btn btn-danger" 
                         onclick="return confirm('⚠️ Warning : Are you sure you want to delete this recipe? This action cannot be undone.')">
                     Delete Recipe
                 </button>
+                 <!-- Cancel button -->
                 <a href="/recipes-33413126" class="btn btn-cancel" style="margin-left: 10px;">Cancel</a>
             </div>
         </form>
-
+         <!-- back to recipe collection and homepage button -->
         <div style="margin-top: 30px; text-align: center;">
-            <a href="/recipes-33413126" class="btn btn-back-to-recipe">Back to Recipe List</a>
+            <a href="/recipes-33413126" class="btn btn-back-to-recipe">Back to Recipe Collection</a>
             <a href="/" class="btn btn-back-home" style="margin-left: 10px;">Back to Homepage</a>
         </div>
     </div>

@@ -234,7 +234,6 @@ app.post('/api/add-recipe-' + STUDENT_ID, (req, res) => {
     try {
         const recipeData = req.body;
         
-        // Comprehensive validation
         const validationErrors = validateRecipeData(recipeData);
         if (validationErrors.length > 0) {
             logError('add-recipe-validation', new Error(validationErrors.join(', ')), req);
@@ -282,7 +281,6 @@ app.post('/api/add-inventory-' + STUDENT_ID, (req, res) => {
     try {
         const inventoryData = req.body;
         
-        // Comprehensive validation
         const validationErrors = validateInventoryData(inventoryData);
         if (validationErrors.length > 0) {
             logError('add-inventory-validation', new Error(validationErrors.join(', ')), req);
@@ -402,7 +400,6 @@ app.post('/api/delete-inventory-' + STUDENT_ID, (req, res) => {
     }
 });
 
-// Error handling middleware
 app.use((error, req, res, next) => {
     logError('server-error', error, req);
     res.redirect('/error-' + STUDENT_ID);

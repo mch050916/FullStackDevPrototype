@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Delete Inventory Item - Recipe Hub</title>
     <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <!-- Colour and the font of the page -->
     <style>
         body {
             background-color: white;
@@ -109,12 +110,13 @@
     </style>
 </head>
 <body>
+     <!-- Content starts here -->
     <div class="container">
         <div class="header">
             <h1>🗑️ Delete Inventory Item</h1>
             <p>Remove an inventory item from your collection</p>
         </div>
-
+        <!-- Warning -->
         <div class="warning-box">
             <h4>⚠️ Warning</h4>
             <p>This action cannot be undone. The inventory item will be permanently deleted from your collection.</p>
@@ -145,7 +147,7 @@
 
     <script src="/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Form validation
+        
         document.querySelector('form').addEventListener('submit', function(e) {
             const inventoryId = document.getElementById('inventoryId').value.trim();
             

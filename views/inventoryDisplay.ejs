@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventory Dashboard - Recipe Hub</title>
     <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <!-- Colour and the font of the page -->
     <style>
         body {
             background-color: white;
@@ -101,6 +102,7 @@
     </style>
 </head>
 <body>
+    <!-- The content of the page starts here-->
     <div class="container">
         <div class="header">
             <h1>🎒 Inventory Dashboard</h1>
@@ -112,10 +114,12 @@
             <div class="row">
                 <div class="col-md-3">
                     <div class="form-group">
+                        <!-- Search item by name -->
                         <label for="searchInput" class="form-label">Search Items</label>
-                        <input type="text" class="form-control" id="searchInput" placeholder="Search by name, category etc.">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search by name ">
                     </div>
                 </div>
+                <!-- Dropdown of the category filter -->
                 <div class="col-md-2">
                     <div class="form-group">
                         <label for="categoryFilter" class="form-label">Category</label>
@@ -134,6 +138,7 @@
                         </select>
                     </div>
                 </div>
+                <!-- Dropdown of the location filter -->
                 <div class="col-md-2">
                     <div class="form-group">
                         <label for="locationFilter" class="form-label">Location</label>
@@ -148,6 +153,7 @@
                         </select>
                     </div>
                 </div>
+                <!-- Dropdown of the status filter -->
                 <div class="col-md-2">
                     <div class="form-group">
                         <label for="statusFilter" class="form-label">Status</label>
@@ -159,6 +165,7 @@
                         </select>
                     </div>
                 </div>
+                <!-- dropwdown of the options u can sort by -->
                 <div class="col-md-3">
                     <div class="form-group">
                         <label for="sortBy" class="form-label">Sort By</label>
@@ -173,7 +180,7 @@
                     </div>
                 </div>
             </div>
-            
+            <!-- button to clear all the filters -->
             <div class="row" style="margin-top: 15px;">
                 <div class="col-md-6">
                     <button class="btn btn-secondary" onclick="clearFilters()">Clear Filters</button>
@@ -217,6 +224,7 @@
         </div>
 
         <% if (inventory && inventory.length > 0) { %>
+            <!-- responsive table for inventory items-->
             <div class="table-responsive">
                 <table class="table table-striped" id="inventoryTable">
                     <thead>
@@ -312,38 +320,48 @@
             const statusFilter = document.getElementById('statusFilter').value;
             const sortBy = document.getElementById('sortBy').value;
 
-            // Filter inventory
+            // Create a list of filtered items pick by the users  
             filteredInventory = originalInventory.filter(item => {
                 const matchesSearch = item.ingredientName.toLowerCase().includes(searchTerm) ||
                                     item.category.toLowerCase().includes(searchTerm) ||
                                     item.location.toLowerCase().includes(searchTerm);
+                // if no filter keep the items, if have filter keep the ceteogry 
                 const matchesCategory = !categoryFilter || item.category === categoryFilter;
+                // same thing but for location 
                 const matchesLocation = !locationFilter || item.location === locationFilter;
+                // same thing but for status
                 const matchesStatus = !statusFilter || getExpirationStatus(item.expirationDate).toLowerCase().replace(' ', '-') === statusFilter;
-
+                // keep the items that matches all the filter 
                 return matchesSearch && matchesCategory && matchesLocation && matchesStatus;
             });
 
             // Sort inventory
             filteredInventory.sort((a, b) => {
                 switch (sortBy) {
+                    // sort ingredient name from a to z 
                     case 'name':
                         return a.ingredientName.localeCompare(b.ingredientName);
+                    // sort ingredient name from z to a 
                     case 'name-desc':
                         return b.ingredientName.localeCompare(a.ingredientName);
+                    // sort by expiration date from earliest to latest
                     case 'expiration':
                         return new Date(a.expirationDate) - new Date(b.expirationDate);
+                    // sort by purchase date from earliest to latest
                     case 'purchase':
                         return new Date(a.purchaseDate) - new Date(b.purchaseDate);
+                    // sort by quantity
                     case 'quantity':
                         return a.quantity - b.quantity;
+                    // sort by cost, low to high
                     case 'cost':
                         return (a.cost || 0) - (b.cost || 0);
                     default:
                         return 0;
                 }
             });
-
+            
+            // update the table and summary cards 
             updateTable();
             updateSummary();
         }
@@ -357,7 +375,8 @@
                 tbody.innerHTML = '<tr><td colspan="10" class="text-center">No items match your filters</td></tr>';
                 return;
             }
-
+            
+            // loop thorugh the filtered inventory to create a new table 
             filteredInventory.forEach(item => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
