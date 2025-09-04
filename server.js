@@ -202,7 +202,7 @@ app.get('/inventory-33413126', (req, res) => {
     }
 });
 
-// Inventory deletion form page (Task 10)
+// Inventory deletion form page for Task 10
 app.get('/delete-inventory-33413126', (req, res) => {
     res.render('delete-inventory');
 });
