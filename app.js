@@ -31,13 +31,43 @@ app.use('/api', authRoutes);
 app.use('/api/recipes', recipeRoutes);
 app.use('/api/inventory', inventoryRoutes);
 
-// Home route
-app.get('/', (req, res) => {
-    res.render('index', { 
-        title: 'CloudKitchen Pro - Home',
-        success: req.query.success,
-        error: req.query.error
-    });
+// Home page route
+app.get('/', async (req, res) => {
+    try {
+        // Check if user is logged in by looking for userId in query 
+        const userId = req.query.userId;
+        let user = null;
+        
+        if (userId) {
+            // Check if the session is active 
+            const Session = require('./models/Session');
+            const session = await Session.findActiveSession(userId);
+            
+            if (session) {
+                user = {
+                    userId: session.userId,
+                    email: session.email,
+                    role: session.role,
+                    fullname: session.fullname
+                };
+            }
+        }
+        
+        res.render('index', { 
+            title: 'CloudKitchen Pro - Home',
+            success: req.query.success,
+            error: req.query.error,
+            user: user
+        });
+    } catch (error) {
+        console.error('Home route error:', error);
+        res.render('index', { 
+            title: 'CloudKitchen Pro - Home',
+            success: req.query.success,
+            error: req.query.error,
+            user: null
+        });
+    }
 });
 
 // Connect to MongoDB and start server

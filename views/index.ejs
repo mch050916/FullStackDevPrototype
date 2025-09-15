@@ -21,33 +21,94 @@
             </div>
         <% } %>
 
-        <div class="row mt-4">
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">User Management</h5>
-                        <p class="card-text">Secure user registration and authentication with role-based access.</p>
-                        <a href="/api/register-33413126" class="btn btn-primary">Register Now!</a>
+        <!-- User-specific content based on the login status -->
+        <% if (typeof user !== 'undefined' && user) { %>
+            <!-- Logged-in user info -->
+            <div class="alert alert-info" role="alert">
+                <h4 class="alert-heading">Welcome back, <%= user.fullname %>!</h4>
+                <p>You are logged in as a <strong><%= user.role %></strong>. Here's what you can do:</p>
+                <hr>
+                <p class="mb-0">
+                    <strong>User ID:</strong> <%= user.userId %> | 
+                    <strong>Email:</strong> <%= user.email %> | 
+                    <strong>Role:</strong> <%= user.role %>
+                </p>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Recipe Management</h5>
+                            <p class="card-text">Create, edit, and manage proprietary recipes with complete CRUD operations.</p>
+                            <% if (user.role === 'chef') { %>
+                                <a href="/api/recipes/add-33413126" class="btn btn-primary">Add Recipe</a>
+                            <% } else { %>
+                                <span class="text-muted">Chef access required</span>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Inventory Management</h5>
+                            <p class="card-text">Track, update, and manage inventory items with expiration monitoring.</p>
+                            <a href="/api/inventory/view-33413126" class="btn btn-primary">View Inventory</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Reports & Analytics</h5>
+                            <p class="card-text">View comprehensive reports and analytics for kitchen operations.</p>
+                            <% if (user.role === 'admin') { %>
+                                <a href="/api/reports/view-33413126" class="btn btn-primary">View Reports</a>
+                            <% } else { %>
+                                <span class="text-muted">Admin access required</span>
+                            <% } %>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Recipe Management</h5>
-                        <p class="card-text">Create, edit, and manage proprietary recipes. </p>
+        <% } else { %>
+            <!-- Guest user content -->
+            <div class="alert alert-warning" role="alert">
+                <h4 class="alert-heading">Welcome to CloudKitchen Pro!</h4>
+                <p>Please <a href="/api/login-33413126" class="alert-link">login</a> or <a href="/api/register-33413126" class="alert-link">register</a> to access the full features of our kitchen management system.</p>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">User Management</h5>
+                            <p class="card-text">Secure user registration and authentication with role-based access.</p>
+                            <a href="/api/register-33413126" class="btn btn-primary">Register Now</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Recipe Management</h5>
+                            <p class="card-text">Create, edit, and manage proprietary recipes with complete CRUD operations.</p>
+                            <span class="text-muted">Login required</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Inventory Management</h5>
+                            <p class="card-text">Track, update, and manage inventory items with expiration monitoring.</p>
+                            <span class="text-muted">Login required</span>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Inventory Management</h5>
-                        <p class="card-text">Track, update and manage inventory items with expiration monitoring.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <% } %>
     </div>
 </div>
 

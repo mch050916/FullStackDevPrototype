@@ -3,8 +3,6 @@ const router = express.Router();
 const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
 const Session = require('../models/Session');
-
-// Student ID constant for URL endpoints 
 const STUDENT_ID = '33413126';
 
 // Authentication middleware 
@@ -52,7 +50,7 @@ router.post(`/register-${STUDENT_ID}`, [
     body('fullname')
         .trim()
         .isLength({ min: 2, max: 50 })
-        .withMessage('Full name must be between 2 and 50 characters')
+        .withMessage('Full name must be between 2 to 50 characters')
         .matches(/^[a-zA-Z\s]+$/)
         .withMessage('Full name can only contain letters and spaces'),
     
@@ -63,7 +61,7 @@ router.post(`/register-${STUDENT_ID}`, [
     
     body('phone')
         .matches(/^(\+61|0)[2-9][0-9]{8}$/)
-        .withMessage('Please provide a valid Australian phone number'),
+        .withMessage('Please provide an Australian phone number'),
     
     body('password')
         .isLength({ min: 8 })
@@ -95,7 +93,7 @@ router.post(`/register-${STUDENT_ID}`, [
             });
         }
         
-        // Check if user already exists
+        // Check if the user already exists
         const existingUser = await User.findOne({ email: req.body.email });
         if (existingUser) {
             return res.render('register', {
@@ -110,7 +108,7 @@ router.post(`/register-${STUDENT_ID}`, [
             fullname: req.body.fullname,
             email: req.body.email,
             phone: req.body.phone,
-            password: req.body.password, // Plain text as per TA requirements
+            password: req.body.password, 
             role: req.body.role
         });
         
@@ -138,6 +136,104 @@ router.post(`/register-${STUDENT_ID}`, [
             errors: [{ msg: 'Registration failed. Please try again.' }],
             formData: req.body
         });
+    }
+});
+
+// GET route to display login form
+router.get(`/login-${STUDENT_ID}`, (req, res) => {
+    res.render('login', {
+        title: 'User Login',
+        errors: [],
+        formData: {}
+    });
+});
+
+// POST route to handle user login
+router.post(`/login-${STUDENT_ID}`, [
+    // Validation for login 
+    body('email')
+        .isEmail()
+        .normalizeEmail()
+        .withMessage('Please provide a valid email address'),
+    
+    body('password')
+        .notEmpty()
+        .withMessage('Password is required')
+], async (req, res) => {
+    try {
+        // Check for validation errors
+        const errors = validationResult(req);
+        
+        if (!errors.isEmpty()) {
+            return res.render('login', {
+                title: 'User Login',
+                errors: errors.array(),
+                formData: req.body
+            });
+        }
+        
+        // Find user by email
+        const user = await User.findOne({ email: req.body.email });
+        
+        if (!user) {
+            return res.render('login', {
+                title: 'User Login',
+                errors: [{ msg: 'Invalid email or password' }],
+                formData: req.body
+            });
+        }
+        
+        // Password verification 
+        const isPasswordValid = user.comparePassword(req.body.password);
+        
+        if (!isPasswordValid) {
+            return res.render('login', {
+                title: 'User Login',
+                errors: [{ msg: 'Invalid email or password' }],
+                formData: req.body
+            });
+        }
+        
+        // Create new session for the user
+        const newSession = new Session({
+            userId: user.userId,
+            email: user.email,
+            role: user.role,
+            fullname: user.fullname,
+            isActive: true
+        });
+        
+        await newSession.save();
+        
+        // Redirect to home page if success
+        res.redirect(`/?success=Login successful! Welcome back ${user.fullname}`);
+        
+    } catch (error) {
+        console.error('Login error:', error);
+        res.render('login', {
+            title: 'User Login',
+            errors: [{ msg: 'Login failed. Please try again.' }],
+            formData: req.body
+        });
+    }
+});
+
+// GET route to handle user logout
+router.get(`/logout-${STUDENT_ID}`, async (req, res) => {
+    try {
+        const userId = req.query.userId;
+        
+        if (userId) {
+            // End the user's session
+            await Session.endSession(userId);
+        }
+        
+        // Redirect to home page with logout message
+        res.redirect('/?success=You have been logged out successfully');
+        
+    } catch (error) {
+        console.error('Logout error:', error);
+        res.redirect('/?error=Logout failed. Please try again.');
     }
 });
 

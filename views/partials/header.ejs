@@ -12,8 +12,8 @@
             <a class="navbar-brand" href="/">CloudKitchen Pro</a>
             <div class="navbar-nav">
                 <% if (typeof user !== 'undefined' && user) { %>
-                    <span class="navbar-text me-3">Welcome, <%= user.fullname %></span>
-                    <a class="nav-link" href="/api/logout-33413126">Logout</a>
+                    <span class="navbar-text me-3">Welcome, <%= user.fullname %> (<%= user.role %>)</span>
+                    <a class="nav-link" href="/api/logout-33413126?userId=<%= user.userId %>">Logout</a>
                 <% } else { %>
                     <a class="nav-link" href="/api/login-33413126">Login</a>
                     <a class="nav-link" href="/api/register-33413126">Register</a>
