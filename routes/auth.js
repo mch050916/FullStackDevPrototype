@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { body, validationResult } = require('express-validator');
+const User = require('../models/User');
 const Session = require('../models/Session');
 
 // Student ID constant for URL endpoints 
@@ -34,5 +36,109 @@ const requireAuth = async (req, res, next) => {
     }
 };
 router.requireAuth = requireAuth;
+
+// GET route to display registration form
+router.get(`/register-${STUDENT_ID}`, (req, res) => {
+    res.render('register', { 
+        title: 'User Registration',
+        errors: [],
+        formData: {}
+    });
+});
+
+// POST route to handle user registration
+router.post(`/register-${STUDENT_ID}`, [
+    // Validation 
+    body('fullname')
+        .trim()
+        .isLength({ min: 2, max: 50 })
+        .withMessage('Full name must be between 2 and 50 characters')
+        .matches(/^[a-zA-Z\s]+$/)
+        .withMessage('Full name can only contain letters and spaces'),
+    
+    body('email')
+        .isEmail()
+        .normalizeEmail()
+        .withMessage('Please provide a valid email address'),
+    
+    body('phone')
+        .matches(/^(\+61|0)[2-9][0-9]{8}$/)
+        .withMessage('Please provide a valid Australian phone number'),
+    
+    body('password')
+        .isLength({ min: 8 })
+        .withMessage('Password must be at least 8 characters long')
+        .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/)
+        .withMessage('Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character'),
+    
+    body('confirmPassword')
+        .custom((value, { req }) => {
+            if (value !== req.body.password) {
+                throw new Error('Password confirmation does not match password');
+            }
+            return true;
+        }),
+    
+    body('role')
+        .isIn(['chef', 'manager'])
+        .withMessage('Role must be either chef or manager')
+], async (req, res) => {
+    try {
+        // Check for validation errors
+        const errors = validationResult(req);
+        
+        if (!errors.isEmpty()) {
+            return res.render('register', {
+                title: 'User Registration',
+                errors: errors.array(),
+                formData: req.body
+            });
+        }
+        
+        // Check if user already exists
+        const existingUser = await User.findOne({ email: req.body.email });
+        if (existingUser) {
+            return res.render('register', {
+                title: 'User Registration',
+                errors: [{ msg: 'Email address is already registered' }],
+                formData: req.body
+            });
+        }
+        
+        // Create new user
+        const newUser = new User({
+            fullname: req.body.fullname,
+            email: req.body.email,
+            phone: req.body.phone,
+            password: req.body.password, // Plain text as per TA requirements
+            role: req.body.role
+        });
+        
+        // Save user to database
+        await newUser.save();
+        
+        // Create session for the new user
+        const newSession = new Session({
+            userId: newUser.userId,
+            email: newUser.email,
+            role: newUser.role,
+            fullname: newUser.fullname,
+            isActive: true
+        });
+        
+        await newSession.save();
+        
+        // Redirect to home page with success message
+        res.redirect(`/?success=Registration successful! Welcome ${newUser.fullname}`);
+        
+    } catch (error) {
+        console.error('Registration error:', error);
+        res.render('register', {
+            title: 'User Registration',
+            errors: [{ msg: 'Registration failed. Please try again.' }],
+            formData: req.body
+        });
+    }
+});
 
 module.exports = router;

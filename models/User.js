@@ -35,7 +35,7 @@ const userSchema = new mongoose.Schema({
                 // (?=.*[A-Z]) - at least one uppercase letter  
                 // (?=.*\d) - at least one digit
                 // (?=.*[@$!%*?&]) - at least one special character
-                return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/.test(password);
+                return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/.test(password);
             },
             message: 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character'
         }
@@ -78,6 +78,5 @@ userSchema.methods.comparePassword = function(candidatePassword) {
  */
 userSchema.index({ email: 1 }); 
 userSchema.index({ userId: 1 }); 
-
 
 module.exports = mongoose.model('User', userSchema);

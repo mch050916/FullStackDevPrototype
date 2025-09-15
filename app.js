@@ -33,7 +33,11 @@ app.use('/api/inventory', inventoryRoutes);
 
 // Home route
 app.get('/', (req, res) => {
-    res.render('index', { title: 'CloudKitchen Pro - Home' });
+    res.render('index', { 
+        title: 'CloudKitchen Pro - Home',
+        success: req.query.success,
+        error: req.query.error
+    });
 });
 
 // Connect to MongoDB and start server
@@ -42,7 +46,6 @@ async function startServer() {
         await connectToMongoDB();
         app.listen(PORT, () => {
             console.log(`CloudKitchen Pro server running on http://localhost:${PORT}`);
-            console.log(`Student ID: ${STUDENT_ID} - All endpoints include this ID`);
         });
     } catch (error) {
         console.error('Failed to start server:', error);
