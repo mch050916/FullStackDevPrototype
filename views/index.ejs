@@ -1,9 +1,22 @@
 <%- include('partials/header', { title: title }) %>
 
-<div class="row">
-    <div class="col-md-12">
-        <h1 class="text-center mb-4">CloudKitchen Pro</h1>
-        <h2 class="text-center mb-4">Enterprise Kitchen Management & Recipe Intelligence Platform</h2>
+<!-- Main content area -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Page header -->
+            <div class="header">
+                <h1 class="h3 mb-3">CloudKitchen Pro Dashboard</h1>
+                
+                <!-- Student Information -->
+                <div class="student-info">
+                    <h4>Student Information</h4>
+                    <p class="mb-0">
+                        <strong>Name:</strong> Cheuk Hin Chester Man<br>
+                        <strong>Student ID:</strong> 33413126
+                    </p>
+                </div>
+            </div>
         
         <!-- Display success messages -->
         <% if (typeof success !== 'undefined' && success) { %>
@@ -21,94 +34,130 @@
             </div>
         <% } %>
 
-        <!-- User-specific content based on the login status -->
-        <% if (typeof user !== 'undefined' && user) { %>
-            <!-- Logged-in user info -->
-            <div class="alert alert-info" role="alert">
-                <h4 class="alert-heading">Welcome back, <%= user.fullname %>!</h4>
-                <p>You are logged in as a <strong><%= user.role %></strong>. Here's what you can do:</p>
-                <hr>
-                <p class="mb-0">
-                    <strong>User ID:</strong> <%= user.userId %> | 
-                    <strong>Email:</strong> <%= user.email %> | 
-                    <strong>Role:</strong> <%= user.role %>
-                </p>
-            </div>
+            <!-- Statistics Cards -->
+            <% if (typeof stats !== 'undefined' && stats) { %>
+                <div class="stats-grid">
+                    <div class="feature-card">
+                        <div class="feature-title">Total Users</div>
+                        <div class="feature-description">
+                            <strong><%= stats.totalUsers %></strong> registered users in the system
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-title">Total Recipes</div>
+                        <div class="feature-description">
+                            <strong><%= stats.totalRecipes %></strong> recipes in the database
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-title">Inventory Items</div>
+                        <div class="feature-description">
+                            <strong><%= stats.totalInventoryItems %></strong> items in inventory
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+
+            <!-- User-specific content based on the login status -->
+            <% if (typeof user !== 'undefined' && user) { %>
+                <!-- Welcome Section -->
+                <div class="student-info">
+                    <h4>Welcome back, <%= user.fullname %>!</h4>
+                    <p class="mb-0">
+                        <strong>User ID:</strong> <%= user.userId %><br>
+                        <strong>Email:</strong> <%= user.email %><br>
+                        <strong>Role:</strong> <%= user.role %>
+                    </p>
+                </div>
             
-            <div class="row mt-4">
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title">Recipe Management</h5>
-                            <p class="card-text">Create, edit, and manage proprietary recipes with complete CRUD operations.</p>
-                            <% if (user.role === 'chef') { %>
-                                <a href="/api/recipes/add-33413126" class="btn btn-primary">Add Recipe</a>
-                            <% } else { %>
-                                <span class="text-muted">Chef access required</span>
-                            <% } %>
+                <!-- Quick Actions Section -->
+                <div class="feature-grid">
+                    <!-- Inventory Management -->
+                    <a href="/api/inventory/view-33413126" class="feature-card">
+                        <div class="feature-title">View Inventory</div>
+                        <div class="feature-description">
+                            Check your ingredient inventory, track quantities and monitor expiration dates. Is it time to stock up?
                         </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title">Inventory Management</h5>
-                            <p class="card-text">Track, update, and manage inventory items with expiration monitoring.</p>
-                            <a href="/api/inventory/view-33413126" class="btn btn-primary">View Inventory</a>
+                    </a>
+
+                    <!-- Inventory Addition -->
+                    <a href="/api/inventory/add-33413126" class="feature-card">
+                        <div class="feature-title">Add Inventory Item</div>
+                        <div class="feature-description">
+                            Add new ingredients to your inventory with quantities, categories, and storage locations so you don't forget where you put them!
                         </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title">Reports & Analytics</h5>
-                            <p class="card-text">View comprehensive reports and analytics for kitchen operations.</p>
-                            <% if (user.role === 'admin') { %>
-                                <a href="/api/reports/view-33413126" class="btn btn-primary">View Reports</a>
-                            <% } else { %>
-                                <span class="text-muted">Admin access required</span>
-                            <% } %>
+                    </a>
+
+                    <!-- Recipe Management -->
+                    <% if (user.role === 'chef') { %>
+                        <a href="/api/recipes/view-33413126" class="feature-card">
+                            <div class="feature-title">View Recipes</div>
+                            <div class="feature-description">
+                                Browse and edit all your saved recipes. What do you want to cook today?
+                            </div>
+                        </a>
+
+                        <!-- Recipe Creation -->
+                        <a href="/api/recipes/add-33413126" class="feature-card">
+                            <div class="feature-title">Add New Recipe</div>
+                            <div class="feature-description">
+                                Create and save new recipes with ingredients, instructions and cooking information.
+                            </div>
+                        </a>
+                    <% } else if (user.role === 'admin') { %>
+                        <div class="feature-card">
+                            <div class="feature-title">Recipe Management</div>
+                            <div class="feature-description">
+                                Admin access - recipe management features coming soon.
+                            </div>
                         </div>
-                    </div>
+                    <% } else { %>
+                        <div class="feature-card">
+                            <div class="feature-title">Recipe Management</div>
+                            <div class="feature-description">
+                                Chef access required to manage recipes.
+                            </div>
+                        </div>
+                    <% } %>
                 </div>
-            </div>
-        <% } else { %>
-            <!-- Guest user content -->
-            <div class="alert alert-warning" role="alert">
-                <h4 class="alert-heading">Welcome to CloudKitchen Pro!</h4>
-                <p>Please <a href="/api/login-33413126" class="alert-link">login</a> or <a href="/api/register-33413126" class="alert-link">register</a> to access the full features of our kitchen management system.</p>
-            </div>
             
-            <div class="row mt-4">
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title">User Management</h5>
-                            <p class="card-text">Secure user registration and authentication with role-based access.</p>
-                            <a href="/api/register-33413126" class="btn btn-primary">Register Now</a>
+            <% } else { %>
+                <!-- Guest user content -->
+                <div class="feature-grid">
+                    <!-- User Management -->
+                    <a href="/api/register-33413126" class="feature-card">
+                        <div class="feature-title">Register Account</div>
+                        <div class="feature-description">
+                            Create a new account to access all features of our kitchen management system.
+                        </div>
+                    </a>
+
+                    <!-- Login -->
+                    <a href="/api/login-33413126" class="feature-card">
+                        <div class="feature-title">Login</div>
+                        <div class="feature-description">
+                            Sign in to your existing account to manage recipes and inventory.
+                        </div>
+                    </a>
+
+                    <!-- Recipe Management (Guest) -->
+                    <div class="feature-card">
+                        <div class="feature-title">Recipe Management</div>
+                        <div class="feature-description">
+                            Create, edit, and manage proprietary recipes with complete CRUD operations. Login required.
+                        </div>
+                    </div>
+
+                    <!-- Inventory Management (Guest) -->
+                    <div class="feature-card">
+                        <div class="feature-title">Inventory Management</div>
+                        <div class="feature-description">
+                            Track, update, and manage inventory items with expiration monitoring. Login required.
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title">Recipe Management</h5>
-                            <p class="card-text">Create, edit, and manage proprietary recipes with complete CRUD operations.</p>
-                            <span class="text-muted">Login required</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title">Inventory Management</h5>
-                            <p class="card-text">Track, update, and manage inventory items with expiration monitoring.</p>
-                            <span class="text-muted">Login required</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        <% } %>
+            <% } %>
+        </div>
     </div>
 </div>
 

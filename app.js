@@ -53,11 +53,36 @@ app.get('/', async (req, res) => {
             }
         }
         
+        // Import models for database statistics
+        const User = require('./models/User');
+        const Recipe = require('./models/Recipe');
+        const Inventory = require('./models/Inventory');
+        const Session = require('./models/Session');
+        
+        // Get database statistics
+        const stats = {
+            totalUsers: await User.countDocuments(),
+            totalRecipes: await Recipe.countDocuments(),
+            totalInventoryItems: await Inventory.countDocuments(),
+            activeSessions: await Session.countDocuments({ isActive: true }),
+            usersByRole: await User.aggregate([
+                { $group: { _id: '$role', count: { $sum: 1 } } }
+            ]),
+            recentUsers: await User.find().sort({ createdAt: -1 }).limit(5).select('fullname role createdAt'),
+            inventoryByCategory: await Inventory.aggregate([
+                { $group: { _id: '$category', count: { $sum: 1 } } }
+            ]),
+            lowStockItems: await Inventory.countDocuments({ 
+                $expr: { $lte: ['$quantity', '$minThreshold'] } 
+            })
+        };
+        
         res.render('index', { 
             title: 'CloudKitchen Pro - Home',
             success: req.query.success,
             error: req.query.error,
-            user: user
+            user: user,
+            stats: stats
         });
     } catch (error) {
         console.error('Home route error:', error);
@@ -65,7 +90,8 @@ app.get('/', async (req, res) => {
             title: 'CloudKitchen Pro - Home',
             success: req.query.success,
             error: req.query.error,
-            user: null
+            user: null,
+            stats: null
         });
     }
 });

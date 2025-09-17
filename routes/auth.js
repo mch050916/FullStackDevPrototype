@@ -78,8 +78,8 @@ router.post(`/register-${STUDENT_ID}`, [
         }),
     
     body('role')
-        .isIn(['chef', 'manager'])
-        .withMessage('Role must be either chef or manager')
+        .isIn(['chef', 'manager', 'admin'])
+        .withMessage('Role must be either chef, manager, or admin')
 ], async (req, res) => {
     try {
         // Check for validation errors
