@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe List - Recipe Hub</title>
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <!-- Colour and the font of the page -->
+    <style> 
+        body {
+            background-color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: wheat;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px black(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid lightblue;
+            padding-bottom: 20px;
+        }
+        .student-info {
+            background-color: whitesmoke;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .table {
+            border: 2px solid lightgray;
+        }
+        .table th {
+            background-color: lightseagreen;
+            color: white;
+            border: 1px solid lightskyblue;
+        }
+        .table td {
+            border: 1px solid lightskyblue;
+            vertical-align: middle;
+        }
+        .btn-primary {
+            background-color: blue;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        .btn-danger {
+            background-color: red;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        .btn-success {
+            background-color: green;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        .no-recipes {
+            text-align: center;
+            padding: 50px;
+            color: gray;
+        }
+        .badge {
+            font-size: 16px;
+            padding: 8px 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- The content of the page starts here-->
+    <div class="container">
+        <div class="header">
+            <h1>📖 Recipe Collection</h1>
+            <p>You can see all of your saved recipes below!</p>
+            <div class="student-info">
+                <strong>Student:</strong> Cheuk Hin Chester Man | <strong>ID:</strong> 33413126
+            </div>
+        </div>
+        
+        <!-- Buttons to add and delete recipe and go back to homepage -->
+        <div style="text-align: center; margin-bottom: 20px;">
+            <a href="/add-recipe-33413126" class="btn btn-success">+ Add New Recipe</a>
+            <a href="/delete-recipe-33413126" class="btn btn-danger" style="margin-left: 10px;">🗑️ Delete Recipe</a>
+            <a href="/" class="btn btn-primary" style="margin-left: 10px;">← Back to Homepage</a>
+        </div>
+
+        <% if (recipes && recipes.length > 0) { %>
+            <div class="recipe-grid">
+                <!-- Go through the recipe array to display them-->
+                <% recipes.forEach(function(recipe) { %>
+                    <div class="recipe-card" style="background-color: white; border: 1px solid white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <!-- Recipe Header -->
+                        <div class="recipe-header" style="border-bottom: 2px solid lightblue; padding-bottom: 15px; margin-bottom: 20px;">
+                            <div class="row">
+                                <!-- Recipe info-->
+                                <div class="col-md-8">
+                                    <h2 style="color: black; margin-bottom: 10px;"><%= recipe.title %></h2>
+                                    <p style="color: gray; margin-bottom: 5px;"><strong>Chef:</strong> <%= recipe.chef %></p>
+                                    <p style="color: gray; margin-bottom: 5px;"><strong>Recipe ID:</strong> <%= recipe.recipeId %></p>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div style="margin-bottom: 10px;">
+                                        <% if (recipe.difficulty === 'Easy') { %>
+                                            <span class="badge bg-success"><%= recipe.difficulty %></span>
+                                        <% } else if (recipe.difficulty === 'Medium') { %>
+                                            <span class="badge bg-warning"><%= recipe.difficulty %></span>
+                                        <% } else if (recipe.difficulty === 'Hard') { %>
+                                            <span class="badge bg-danger"><%= recipe.difficulty %></span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary"><%= recipe.difficulty %></span>
+                                        <% } %>
+                                    </div>
+                                    <!-- Form to delete recipe-->
+                                    <form action="/api/delete-recipe-33413126" method="POST" style="display: inline;">
+                                        <input type="hidden" name="recipeId" value="<%= recipe.recipeId %>">
+                                        <!-- When u click submit it will prompt u to confirm the delete-->
+                                        <button type="submit" class="btn btn-danger btn-sm" 
+                                                onclick="return confirm('Are you sure you want to delete this recipe?')">
+                                            Delete Recipe
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recipe Details -->
+                        <div class="recipe-details" style="margin-bottom: 20px;">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <p><strong>Meal Type:</strong><br><%= recipe.mealType %></p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p><strong>Cuisine:</strong><br><%= recipe.cuisineType %></p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p><strong>Prep Time:</strong><br><%= recipe.prepTime %> minutes</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p><strong>Servings:</strong><br><%= recipe.servings %></p>
+                                </div>
+                            </div>
+                            <p style="margin-top: 10px;"><strong>Created:</strong> <%= recipe.createdDate %></p>
+                        </div>
+
+                        <!-- Ingredients Section -->
+                        <div class="ingredients-section" style="margin-bottom: 20px;">
+                            <h4 style="color: black; border-bottom: 1px solid lightblue; padding-bottom: 5px; margin-bottom: 15px;">📋 Ingredients</h4>
+                            <% if (recipe.ingredients && recipe.ingredients.length > 0) { %>
+                                <ul style="list-style-type: none; padding-left: 0;">
+                                    <% recipe.ingredients.forEach(function(ingredient, index) { %>
+                                        <li style="padding: 8px 0; border-bottom: 1px solid lightblue;">
+                                            <span style="font-weight: bold; color: black;"><%= index + 1 %>.</span> <%= ingredient %>
+                                        </li>
+                                    <% }); %>
+                                </ul>
+                            <% } else { %>
+                                <p style="color: black; font-style: italic;">No ingredients listed</p>
+                            <% } %>
+                        </div>
+
+                        <!-- Instructions Section -->
+                        <div class="instructions-section">
+                            <h4 style="color: black; border-bottom: 1px solid lightblue; padding-bottom: 5px; margin-bottom: 15px;">👨‍🍳 Instructions</h4>
+                            <% if (recipe.instructions && recipe.instructions.length > 0) { %>
+                                <ul style="list-style-type: none; padding-left: 0;">
+                                    <% recipe.instructions.forEach(function(instruction, index) { %>
+                                        <li style="padding: 8px 0; border-bottom: 1px solid lightblue;">
+                                            <span style="font-weight: bold; color: black;"><%= index + 1 %>.</span><%= instruction %>
+                                        </li>
+                                    <% }); %>
+                                </ul>
+                            <% } else { %>
+                                <p style="color: black; font-style: italic;">No instructions listed</p>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } else { %>
+            <div class="no-recipes">
+                <h3>No recipes found</h3>
+                <p>Start by adding your first recipe!</p>
+                <a href="/add-recipe-33413126" class="btn btn-success">Add Your First Recipe</a>
+            </div>
+        <% } %>
+    </div>
+
+    <script src="/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
