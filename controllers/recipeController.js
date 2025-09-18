@@ -96,18 +96,71 @@ const createRecipe = async (req, res) => {
         // Add userId to recipe data
         recipeData.userId = req.session.userId;
         
-        const validationErrors = validateRecipeData(recipeData);
-        if (validationErrors.length > 0) {
-            console.error('Recipe validation errors:', validationErrors.join(', '));
-            return res.redirect('/error-33413126');
+        // Check for duplicate recipe title per user
+        const existingRecipe = await Recipe.findOne({ 
+            userId: req.session.userId, 
+            title: recipeData.title 
+        });
+        
+        if (existingRecipe) {
+            return res.render('add-recipe', {
+                error: 'A recipe with this title already exists. Please choose a different title.',
+                success: null,
+                formData: recipeData
+            });
         }
         
+        // Server-side validation
+        const validationErrors = validateRecipeData(recipeData);
+        if (validationErrors.length > 0) {
+            return res.render('add-recipe', {
+                error: validationErrors.join(', '),
+                success: null,
+                formData: recipeData
+            });
+        }
+        
+        // Generate sequential recipe ID
+        const recipeCount = await Recipe.countDocuments() + 1;
+        recipeData.recipeId = `R-${recipeCount.toString().padStart(5, '0')}`;
+        
+        // Create and save recipe using Mongoose
         const newRecipe = new Recipe(recipeData);
         await newRecipe.save();
-        res.redirect('/recipes-33413126');
+        
+        res.render('add-recipe', {
+            error: null,
+            success: 'Recipe created successfully!',
+            formData: {}
+        });
+        
     } catch (error) {
         console.error('Error creating recipe:', error);
-        res.redirect('/error-33413126');
+        
+        // Handle Mongoose validation errors
+        if (error.name === 'ValidationError') {
+            const mongooseErrors = Object.values(error.errors).map(err => err.message);
+            return res.render('add-recipe', {
+                error: mongooseErrors.join(', '),
+                success: null,
+                formData: req.body
+            });
+        }
+        
+        // Handle duplicate key errors
+        if (error.code === 11000) {
+            return res.render('add-recipe', {
+                error: 'A recipe with this title already exists. Please choose a different title.',
+                success: null,
+                formData: req.body
+            });
+        }
+        
+        res.render('add-recipe', {
+            error: 'An error occurred while creating the recipe. Please try again.',
+            success: null,
+            formData: req.body
+        });
     }
 };
 
@@ -157,7 +210,11 @@ const deleteRecipe = async (req, res) => {
 
 // Show recipe creation form
 const showCreateForm = (req, res) => {
-    res.sendFile(path.join(__dirname, '../views', 'add-recipe.html'));
+    res.render('add-recipe', {
+        error: null,
+        success: null,
+        formData: {}
+    });
 };
 
 // Show recipe listing page

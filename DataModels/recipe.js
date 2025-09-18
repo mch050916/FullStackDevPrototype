@@ -9,12 +9,7 @@ const recipeSchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
-        match: /^R-\d{5}$/,
-        default: function() {
-            // Generate recipeId in format R-XXXXX
-            const count = Math.floor(Math.random() * 99999) + 1;
-            return `R-${count.toString().padStart(5, '0')}`;
-        }
+        match: /^R-\d{5}$/
     },
     userId: {
         type: String,

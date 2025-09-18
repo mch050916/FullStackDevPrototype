@@ -68,7 +68,7 @@ userSchema.methods.comparePassword = function(candidatePassword) {
     return candidatePassword === this.password;
 };
 
-// Method to get user summary
+// Task 1: Method to get user summary
 userSchema.methods.getSummary = function() {
     return {
         userId: this.userId,

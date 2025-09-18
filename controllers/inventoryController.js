@@ -104,6 +104,10 @@ const createInventoryItem = async (req, res) => {
             return res.redirect('/error-33413126');
         }
         
+        // Generate sequential inventory ID
+        const inventoryCount = await InventoryItems.countDocuments() + 1;
+        inventoryData.inventoryId = `I-${inventoryCount.toString().padStart(5, '0')}`;
+        
         const newInventoryItem = new InventoryItems(inventoryData);
         await newInventoryItem.save();
         res.redirect('/inventory-33413126');
@@ -165,8 +169,8 @@ const showCreateForm = (req, res) => {
 // Show inventory listing page
 const showInventory = async (req, res) => {
     try {
-        const inventoryItems = await InventoryItems.find({ userId: req.session.userId });
-        res.render('inventoryDisplay', { inventoryItems: inventoryItems });
+        const inventory = await InventoryItems.find({ userId: req.session.userId });
+        res.render('inventoryDisplay', { inventory: inventory });
     } catch (error) {
         console.error('Error showing inventory:', error);
         res.redirect('/error-33413126');

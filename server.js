@@ -38,7 +38,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 app.use('/node_modules', express.static(path.join(__dirname, 'node_modules')));
 
-// Session middleware
+// Task 2: Session middleware for user authentication
 app.use(session({
     secret: 'cloudkitchen-pro-secret-key-33413126',
     resave: false,

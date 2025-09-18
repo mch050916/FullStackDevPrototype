@@ -9,12 +9,7 @@ const inventorySchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
-        match: /^I-\d{5}$/,
-        default: function() {
-            // Generate inventoryId in format I-XXXXX
-            const count = Math.floor(Math.random() * 99999) + 1;
-            return `I-${count.toString().padStart(5, '0')}`;
-        }
+        match: /^I-\d{5}$/
     },
     userId: {
         type: String,
