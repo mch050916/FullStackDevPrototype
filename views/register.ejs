@@ -1,0 +1,109 @@
+<%- include('partials/header', { title: title }) %>
+
+<!-- Main content area -->
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-center">User Registration</h3>
+                <p class="text-muted text-center">Join CloudKitchen Pro - Student ID: 33413126</p>
+            </div>
+            <div class="card-body">
+                <!-- Display validation errors -->
+                <% if (errors && errors.length > 0) { %>
+                    <div class="alert alert-danger" role="alert">
+                        <h6>Please fix the following errors:</h6>
+                        <ul class="mb-0">
+                            <% errors.forEach(error => { %>
+                                <li><%= error.msg %></li>
+                            <% }); %>
+                        </ul>
+                    </div>
+                <% } %>
+
+                <form method="POST" action="/api/register-33413126">
+                    <div class="mb-3">
+                        <label for="fullname" class="form-label">Full Name *</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="fullname" 
+                               name="fullname" 
+                               value="<%= formData.fullname || '' %>"
+                               required>
+                        <div class="form-text">Enter your full name (2-50 characters, letters and spaces only)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address *</label>
+                        <input type="email" 
+                               class="form-control" 
+                               id="email" 
+                               name="email" 
+                               value="<%= formData.email || '' %>"
+                               required>
+                        <div class="form-text">Enter a valid email address</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone Number *</label>
+                        <input type="tel" 
+                               class="form-control" 
+                               id="phone" 
+                               name="phone" 
+                               value="<%= formData.phone || '' %>"
+                               required>
+                        <div class="form-text">Enter your phone number (e.g., 0412345678 or +61412345678)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password *</label>
+                        <input type="password" 
+                               class="form-control" 
+                               id="password" 
+                               name="password" 
+                               required>
+                        <div class="form-text">Password must be at least 8 characters long and contain uppercase, lowercase, number, and special character (@$!%*?&)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Confirm Password *</label>
+                        <input type="password" 
+                               class="form-control" 
+                               id="confirmPassword" 
+                               name="confirmPassword" 
+                               required>
+                        <div class="form-text">Re-enter your password to confirm</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Role *</label>
+                        <select class="form-select" id="role" name="role" required>
+                            <option value="">Select your role</option>
+                            <option value="chef" <%= formData.role === 'chef' ? 'selected' : '' %>>Chef</option>
+                            <option value="manager" <%= formData.role === 'manager' ? 'selected' : '' %>>Manager</option>
+                            <option value="admin" <%= formData.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                        </select>
+                        <div class="form-text">
+                            <strong>Chef:</strong> Can create and manage recipes, access inventory<br>
+                            <strong>Manager:</strong> Can oversee kitchen operations, manage inventory and view reports<br>
+                            <strong>Admin:</strong> Full access to the system (access to reports) except managing the recipes
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Register</button>
+                        <a href="/" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <small class="text-muted">
+                    Already have an account? <a href="/api/login-33413126">Login here</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

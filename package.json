@@ -1,22 +1,22 @@
 {
-  "name": "assignment-1",
+  "name": "cloudkitchen-pro",
   "version": "1.0.0",
-  "description": "",
-  "main": "InventoryItems.js",
+  "description": "Enterprise Kitchen Management & Recipe Intelligence Platform",
+  "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node app.js",
+    "dev": "nodemon app.js"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://git.infotech.monash.edu/fit2095-s2-25/cman0041/assignment-1.git"
-  },
-  "author": "",
-  "license": "ISC",
   "dependencies": {
-    "bootstrap": "^5.3.7",
-    "ejs": "^3.1.10",
-    "express": "^4.18.2"
+    "express": "^4.18.2",
+    "mongoose": "^7.5.0",
+    "ejs": "^3.1.9",
+    "express-validator": "^7.0.1"
   },
-  "keywords": []
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["kitchen", "recipe", "inventory", "management"],
+  "author": "Student",
+  "license": "MIT"
 }
