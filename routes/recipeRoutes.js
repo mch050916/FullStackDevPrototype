@@ -1,0 +1,39 @@
+/**
+ * Recipe Routes
+ * Handles recipe CRUD operation endpoints
+ */
+
+const express = require('express');
+const router = express.Router();
+const recipeController = require('../controllers/recipeController');
+const { requireAuth, requireRole } = require('../middleware/auth');
+
+// GET /recipes-33413126 - Show recipe listing page
+router.get('/recipes-33413126', requireAuth, requireRole(['chef', 'admin']), recipeController.showRecipes);
+
+// GET /add-recipe-33413126 - Show recipe creation form
+router.get('/add-recipe-33413126', requireAuth, requireRole(['chef', 'admin']), recipeController.showCreateForm);
+
+// POST /add-recipe-33413126 - Handle recipe creation
+router.post('/add-recipe-33413126', requireAuth, requireRole(['chef', 'admin']), recipeController.createRecipe);
+
+// GET /delete-recipe-33413126 - Show recipe deletion form
+router.get('/delete-recipe-33413126', requireAuth, requireRole(['chef', 'admin']), recipeController.showDeleteForm);
+
+// POST /delete-recipe-33413126 - Handle recipe deletion
+router.post('/delete-recipe-33413126', requireAuth, requireRole(['chef', 'admin']), recipeController.deleteRecipe);
+
+// API Routes for recipes
+// GET /api/recipes-33413126 - Get all recipes for user
+router.get('/api/recipes-33413126', requireAuth, recipeController.getRecipes);
+
+// POST /api/add-recipe-33413126 - Create new recipe via API
+router.post('/api/add-recipe-33413126', requireAuth, requireRole(['chef', 'admin']), recipeController.createRecipe);
+
+// GET /api/recipe-33413126/:recipeId - Get recipe by ID
+router.get('/api/recipe-33413126/:recipeId', requireAuth, recipeController.getRecipeById);
+
+// POST /api/delete-recipe-33413126 - Delete recipe via API
+router.post('/api/delete-recipe-33413126', requireAuth, requireRole(['chef', 'admin']), recipeController.deleteRecipe);
+
+module.exports = router;

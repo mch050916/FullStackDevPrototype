@@ -1,0 +1,187 @@
+/**
+ * Recipe Controller
+ * Handles recipe CRUD operations
+ */
+
+const path = require('path');
+const Recipe = require('../DataModels/recipe');
+
+// Validation function for recipe data
+const validateRecipeData = (recipeData) => {
+    const errors = [];
+    
+    // Check if title is empty
+    if (!recipeData.title || recipeData.title.trim() === '') {
+        errors.push('Recipe title is required');
+    }
+    
+    // Check if chef is empty
+    if (!recipeData.chef || recipeData.chef.trim() === '') {
+        errors.push('Chef name is required');
+    }
+    
+    // Check if ingredients array exists and has items
+    if (!recipeData.ingredients || recipeData.ingredients.length === 0) {
+        errors.push('At least one ingredient is required');
+    }
+    
+    // Check if instructions array exists and has items
+    if (!recipeData.instructions || recipeData.instructions.length === 0) {
+        errors.push('At least one instruction is required');
+    }
+    
+    // Check meal type
+    const validMealTypes = ['Dinner', 'Breakfast', 'Lunch', 'Snack'];
+    if (!validMealTypes.includes(recipeData.mealType)) {
+        errors.push('Meal type must be Dinner, Breakfast, Lunch, or Snack');
+    }
+    
+    // Check cuisine type
+    if (!recipeData.cuisineType || recipeData.cuisineType.trim() === '') {
+        errors.push('Cuisine type is required');
+    }
+    
+    // Check prep time
+    if (!recipeData.prepTime || recipeData.prepTime <= 0) {
+        errors.push('Prep time must be greater than 0');
+    }
+    
+    // Check difficulty
+    const validDifficulties = ['Easy', 'Medium', 'Hard'];
+    if (!validDifficulties.includes(recipeData.difficulty)) {
+        errors.push('Difficulty must be Easy, Medium, or Hard');
+    }
+    
+    // Check servings
+    if (!recipeData.servings || recipeData.servings <= 0) {
+        errors.push('Servings must be greater than 0');
+    }
+    
+    return errors;
+};
+
+// Get all recipes for a user
+const getRecipes = async (req, res) => {
+    try {
+        const recipes = await Recipe.find({ userId: req.session.userId });
+        res.json(recipes);
+    } catch (error) {
+        console.error('Error getting recipes:', error);
+        res.redirect('/error-33413126');
+    }
+};
+
+// Get recipe by ID
+const getRecipeById = async (req, res) => {
+    try {
+        const recipeId = req.params.recipeId;
+        const recipe = await Recipe.findOne({ recipeId: recipeId, userId: req.session.userId });
+        
+        if (!recipe) {
+            return res.redirect('/404-33413126');
+        }
+        
+        res.json(recipe);
+    } catch (error) {
+        console.error('Error getting recipe by ID:', error);
+        res.redirect('/error-33413126');
+    }
+};
+
+// Create new recipe
+const createRecipe = async (req, res) => {
+    try {
+        const recipeData = req.body;
+        
+        // Add userId to recipe data
+        recipeData.userId = req.session.userId;
+        
+        const validationErrors = validateRecipeData(recipeData);
+        if (validationErrors.length > 0) {
+            console.error('Recipe validation errors:', validationErrors.join(', '));
+            return res.redirect('/error-33413126');
+        }
+        
+        const newRecipe = new Recipe(recipeData);
+        await newRecipe.save();
+        res.redirect('/recipes-33413126');
+    } catch (error) {
+        console.error('Error creating recipe:', error);
+        res.redirect('/error-33413126');
+    }
+};
+
+// Delete recipe
+const deleteRecipe = async (req, res) => {
+    try {
+        const { recipeId } = req.body;
+        
+        // Validate recipe ID format
+        if (!recipeId) {
+            console.error('Recipe ID is required');
+            return res.redirect('/error-33413126');
+        }
+        
+        // Check if recipe ID matches the expected format
+        const pattern = /^R-\d{5}$/;
+        if (!pattern.test(recipeId)) {
+            console.error(`Invalid recipe ID format: ${recipeId}`);
+            return res.redirect('/error-33413126');
+        }
+        
+        // Check if recipe exists and belongs to user before deletion
+        const existingRecipe = await Recipe.findOne({ recipeId: recipeId, userId: req.session.userId });
+        if (!existingRecipe) {
+            console.error(`Recipe with ID ${recipeId} not found`);
+            return res.redirect('/404-33413126');
+        }
+        
+        // Delete the recipe
+        const deletedRecipe = await Recipe.findOneAndDelete({ recipeId: recipeId, userId: req.session.userId });
+        
+        if (!deletedRecipe) {
+            console.error(`Failed to delete recipe with ID ${recipeId}`);
+            return res.redirect('/error-33413126');
+        }
+        
+        // Log successful deletion
+        console.log(`Recipe deleted successfully: ${deletedRecipe.title} (${deletedRecipe.recipeId})`);
+        
+        // Redirect to recipe list with success feedback
+        res.redirect('/recipes-33413126');
+    } catch (error) {
+        console.error('Error deleting recipe:', error);
+        res.redirect('/error-33413126');
+    }
+};
+
+// Show recipe creation form
+const showCreateForm = (req, res) => {
+    res.sendFile(path.join(__dirname, '../views', 'add-recipe.html'));
+};
+
+// Show recipe listing page
+const showRecipes = async (req, res) => {
+    try {
+        const recipes = await Recipe.find({ userId: req.session.userId });
+        res.render('recipeDisplay', { recipes: recipes });
+    } catch (error) {
+        console.error('Error showing recipes:', error);
+        res.redirect('/error-33413126');
+    }
+};
+
+// Show recipe deletion form
+const showDeleteForm = (req, res) => {
+    res.render('delete-recipe');
+};
+
+module.exports = {
+    getRecipes,
+    getRecipeById,
+    createRecipe,
+    deleteRecipe,
+    showCreateForm,
+    showRecipes,
+    showDeleteForm
+};

@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const mongoURI = 'mongodb://localhost:27017/cloudkitchen-pro';
+const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/cloudkitchen-pro';
 
 async function connectToMongoDB() {
     try {
