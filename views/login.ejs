@@ -7,7 +7,7 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: wheat;
             margin: 0;
             padding: 0;
             min-height: 100vh;
@@ -25,7 +25,7 @@
         }
         h1 {
             text-align: center;
-            color: #333;
+            color: black;
             margin-bottom: 1.5rem;
         }
         .form-group {
@@ -34,13 +34,13 @@
         label {
             display: block;
             margin-bottom: 0.5rem;
-            color: #555;
+            color: gray;
             font-weight: bold;
         }
         input {
             width: 100%;
             padding: 0.75rem;
-            border: 2px solid #ddd;
+            border: 2px solid lightgrey;
             border-radius: 5px;
             font-size: 1rem;
             box-sizing: border-box;
@@ -52,7 +52,7 @@
         button {
             width: 100%;
             padding: 0.75rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: green;
             color: white;
             border: none;
             border-radius: 5px;
@@ -76,7 +76,7 @@
             margin-top: 1rem;
         }
         .register-link a {
-            color: #667eea;
+            color: rgb(3, 84, 100);
             text-decoration: none;
         }
         .register-link a:hover {
@@ -86,7 +86,7 @@
 </head>
 <body>
     <div class="container">
-        <h1>Login</h1>
+        <h1>CloudKitchen Pro Login</h1>
         
         <% if (error) { %>
             <div class="error"><%= error %></div>

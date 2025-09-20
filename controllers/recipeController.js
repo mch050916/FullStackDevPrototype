@@ -128,11 +128,7 @@ const createRecipe = async (req, res) => {
         const newRecipe = new Recipe(recipeData);
         await newRecipe.save();
         
-        res.render('add-recipe', {
-            error: null,
-            success: 'Recipe created successfully!',
-            formData: {}
-        });
+        res.redirect('/recipes-33413126');
         
     } catch (error) {
         console.error('Error creating recipe:', error);

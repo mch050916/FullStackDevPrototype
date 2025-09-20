@@ -34,19 +34,34 @@ const validateInventoryData = (inventoryData) => {
         errors.push('Category must be from the list: Vegetables, Meat, Dairy, Grains, Fruits, Spices, Beverages, Frozen, Canned, Other');
     }
     
-    if (!inventoryData.isValidDate || !inventoryData.isValidDate(inventoryData.purchaseDate)) {
-        errors.push('Purchase date must be in YYYY-MM-DD format');
+    // Validate purchase date
+    if (!inventoryData.purchaseDate || inventoryData.purchaseDate.trim() === '') {
+        errors.push('Purchase date is required');
+    } else {
+        const purchaseDate = new Date(inventoryData.purchaseDate);
+        if (isNaN(purchaseDate.getTime())) {
+            errors.push('Purchase date must be in YYYY-MM-DD format');
+        }
     }
     
-    if (!inventoryData.isValidDate || !inventoryData.isValidDate(inventoryData.expirationDate)) {
-        errors.push('Expiration date must be in YYYY-MM-DD format');
+    // Validate expiration date
+    if (!inventoryData.expirationDate || inventoryData.expirationDate.trim() === '') {
+        errors.push('Expiration date is required');
+    } else {
+        const expirationDate = new Date(inventoryData.expirationDate);
+        if (isNaN(expirationDate.getTime())) {
+            errors.push('Expiration date must be in YYYY-MM-DD format');
+        }
     }
     
-    if (inventoryData.isValidDate && inventoryData.isValidDate(inventoryData.purchaseDate) && inventoryData.isValidDate(inventoryData.expirationDate)) {
+    // Check if expiration date is after purchase date
+    if (inventoryData.purchaseDate && inventoryData.expirationDate) {
         const purchaseDate = new Date(inventoryData.purchaseDate);
         const expirationDate = new Date(inventoryData.expirationDate);
-        if (expirationDate <= purchaseDate) {
-            errors.push('Expiration date must be after purchase date');
+        if (!isNaN(purchaseDate.getTime()) && !isNaN(expirationDate.getTime())) {
+            if (expirationDate <= purchaseDate) {
+                errors.push('Expiration date must be after purchase date');
+            }
         }
     }
     

@@ -10,31 +10,38 @@
         body {
             background-color: white;
             font-family: Arial, sans-serif;
+            margin: 0;
             padding: 20px;
         }
-        .container {
-            max-width: 1200px;
+        .main-container {
+            max-width: 1000px;
             margin: 0 auto;
             background-color: wheat;
             border-radius: 10px;
             padding: 30px;
-            box-shadow: 0 2px 10px black(0,0,0,0.1);
+            box-shadow: 0 2px 10px gray(0,0,0,0.1);
         }
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-            border-bottom: 2px solid lightblue;
-            padding-bottom: 20px;
-        }
-        .student-info {
+        .hero-section {
             background-color: whitesmoke;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
             text-align: center;
+            border: 2px solid lightskyblue;
+        }
+        .welcome-message {
+            font-size: 2rem;
+            font-weight: bold;
+            color: black;
+            margin-bottom: 15px;
+        }
+        .subtitle {
+            font-size: 1.1rem;
+            color: gray;
+            margin-bottom: 25px;
         }
         .table {
-            border: 2px solid lightgray;
+            border: 2px solid wheat;
         }
         .table th {
             background-color: lightseagreen;
@@ -45,23 +52,49 @@
             border: 1px solid lightskyblue;
             vertical-align: middle;
         }
-        .btn-primary {
-            background-color: blue;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 5px;
-        }
-        .btn-danger {
-            background-color: red;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 5px;
-        }
         .btn-success {
-            background-color: green;
+            background: green;
             border: none;
-            padding: 8px 16px;
-            border-radius: 5px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .btn-danger {
+            background: red;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .btn-primary {
+            background: skyblue;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
         }
         .no-recipes {
             text-align: center;
@@ -72,24 +105,26 @@
             font-size: 16px;
             padding: 8px 15px;
         }
+        .btn {
+            margin: 0 5px;
+            text-decoration: none;
+        }
     </style>
 </head>
 <body>
     <!-- The content of the page starts here-->
-    <div class="container">
-        <div class="header">
-            <h1>📖 Recipe Collection</h1>
-            <p>You can see all of your saved recipes below!</p>
-            <div class="student-info">
-                <strong>Student:</strong> Cheuk Hin Chester Man | <strong>ID:</strong> 33413126
-            </div>
+    <div class="container-fluid main-container">
+        <div class="hero-section">
+            <!-- Welcome Message -->
+            <h1 class="welcome-message">Recipe Collection</h1>
+            <p class="subtitle">You can see all of your saved recipes below!</p>
         </div>
         
-        <!-- Buttons to add and delete recipe and go back to homepage -->
-        <div style="text-align: center; margin-bottom: 20px;">
-            <a href="/add-recipe-33413126" class="btn btn-success">+ Add New Recipe</a>
-            <a href="/delete-recipe-33413126" class="btn btn-danger" style="margin-left: 10px;">🗑️ Delete Recipe</a>
-            <a href="/" class="btn btn-primary" style="margin-left: 10px;">← Back to Homepage</a>
+        <!-- Action Buttons Section -->
+        <div class="action-buttons-section" style="margin-bottom: 30px; text-align: center;">
+            <a href="/add-recipe-33413126" class="btn btn-success">Add New Recipe</a>
+            <a href="/delete-recipe-33413126" class="btn btn-danger">Delete Recipe</a>
+            <a href="/" class="btn btn-primary">Back to Homepage</a>
         </div>
 
         <% if (recipes && recipes.length > 0) { %>
@@ -119,7 +154,7 @@
                                         <% } %>
                                     </div>
                                     <!-- Form to delete recipe-->
-                                    <form action="/api/delete-recipe-33413126" method="POST" style="display: inline;">
+                                    <form action="/delete-recipe-33413126" method="POST" style="display: inline;">
                                         <input type="hidden" name="recipeId" value="<%= recipe.recipeId %>">
                                         <!-- When u click submit it will prompt u to confirm the delete-->
                                         <button type="submit" class="btn btn-danger btn-sm" 
@@ -152,7 +187,7 @@
 
                         <!-- Ingredients Section -->
                         <div class="ingredients-section" style="margin-bottom: 20px;">
-                            <h4 style="color: black; border-bottom: 1px solid lightblue; padding-bottom: 5px; margin-bottom: 15px;">📋 Ingredients</h4>
+                            <h4 style="color: black; border-bottom: 1px solid lightblue; padding-bottom: 5px; margin-bottom: 15px;">Ingredients</h4>
                             <% if (recipe.ingredients && recipe.ingredients.length > 0) { %>
                                 <ul style="list-style-type: none; padding-left: 0;">
                                     <% recipe.ingredients.forEach(function(ingredient, index) { %>
@@ -168,7 +203,7 @@
 
                         <!-- Instructions Section -->
                         <div class="instructions-section">
-                            <h4 style="color: black; border-bottom: 1px solid lightblue; padding-bottom: 5px; margin-bottom: 15px;">👨‍🍳 Instructions</h4>
+                            <h4 style="color: black; border-bottom: 1px solid lightblue; padding-bottom: 5px; margin-bottom: 15px;">Instructions</h4>
                             <% if (recipe.instructions && recipe.instructions.length > 0) { %>
                                 <ul style="list-style-type: none; padding-left: 0;">
                                     <% recipe.instructions.forEach(function(instruction, index) { %>

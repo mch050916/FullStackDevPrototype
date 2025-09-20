@@ -106,7 +106,7 @@
             <p>Add new ingredients to your inventory!</p>
         </div>
 
-        <form action="/api/add-inventory-33413126" method="POST">
+        <form action="/add-inventory-33413126" method="POST">
             <!-- User ID (editable) -->
             <div class="form-group">
                 <label for="userId" class="form-label">User ID</label>
@@ -138,16 +138,15 @@
                         <label for="unit" class="form-label">Unit</label>
                         <select class="form-control" id="unit" name="unit" required>
                             <option value="">Select Unit</option>
+                            <option value="pieces">Pieces</option>
                             <option value="kg">Kilograms (kg)</option>
                             <option value="g">Grams (g)</option>
-                            <option value="l">Liters (L)</option>
+                            <option value="liters">Liters (L)</option>
                             <option value="ml">Milliliters (mL)</option>
-                            <option value="pieces">Pieces</option>
-                            <option value="packages">Packages</option>
-                            <option value="cans">Cans</option>
-                            <option value="bottles">Bottles</option>
-                            <option value="bags">Bags</option>
-                            <option value="boxes">Boxes</option>
+                            <option value="cups">Cups</option>
+                            <option value="tbsp">Tablespoons (tbsp)</option>
+                            <option value="tsp">Teaspoons (tsp)</option>
+                            <option value="dozen">Dozen</option>
                         </select>
                         <small class="help-text">Select the appropriate unit of measurement</small>
                     </div>
@@ -178,17 +177,15 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="purchaseDate" class="form-label">Purchase Date</label>
-                        <input type="text" class="form-control" id="purchaseDate" name="purchaseDate" 
-                               placeholder="YYYY-MM-DD" required>
-                        <small class="help-text">When did you buy this item? (Format: YYYY-MM-DD)</small>
+                        <input type="date" class="form-control" id="purchaseDate" name="purchaseDate" required>
+                        <small class="help-text">When did you buy this item?</small>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="expirationDate" class="form-label">Expiration Date</label>
-                        <input type="text" class="form-control" id="expirationDate" name="expirationDate" 
-                               placeholder="YYYY-MM-DD" required>
-                        <small class="help-text">When does this item expire? (Format: YYYY-MM-DD)</small>
+                        <input type="date" class="form-control" id="expirationDate" name="expirationDate" required>
+                        <small class="help-text">When does this item expire?</small>
                     </div>
                 </div>
             </div>
@@ -210,13 +207,13 @@
 
             <!-- Cost -->
             <div class="form-group">
-                <label for="cost" class="form-label">Cost (Optional)</label>
+                <label for="cost" class="form-label">Cost</label>
                 <div class="input-group">
                     <span class="input-group-text">$</span>
                     <input type="number" class="form-control" id="cost" name="cost" 
-                           placeholder="e.g. 5.99" min="0" step="0.01">
+                           placeholder="e.g. 5.99" min="0.01" step="0.01" required>
                 </div>
-                <small class="help-text">Enter the cost in dollars (optional)</small>
+                <small class="help-text">Enter the cost in dollars (minimum $0.01)</small>
             </div>
 
             <!-- Submit Buttons -->
@@ -245,26 +242,20 @@
             document.getElementById('expirationDate').value = nextWeek.toISOString().split('T')[0];
         });
 
-        // Date format validation
-        function isValidDateFormat(dateString) {
-            const pattern = /^\d{4}-\d{2}-\d{2}$/;
-            return pattern.test(dateString);
-        }
-
         // Enhanced form validation
         document.querySelector('form').addEventListener('submit', function(e) {
             const purchaseDate = document.getElementById('purchaseDate').value;
             const expirationDate = document.getElementById('expirationDate').value;
             
-            // Check date format
-            if (!isValidDateFormat(purchaseDate)) {
-                alert('Purchase date must be in YYYY-MM-DD format');
+            // Check if dates are selected
+            if (!purchaseDate) {
+                alert('Please select a purchase date');
                 e.preventDefault();
                 return;
             }
             
-            if (!isValidDateFormat(expirationDate)) {
-                alert('Expiration date must be in YYYY-MM-DD format');
+            if (!expirationDate) {
+                alert('Please select an expiration date');
                 e.preventDefault();
                 return;
             }
@@ -280,8 +271,8 @@
             }
             
             const cost = parseFloat(document.getElementById('cost').value);
-            if (cost < 0) {
-                alert('Cost cannot be negative');
+            if (isNaN(cost) || cost < 0.01) {
+                alert('Cost must be at least $0.01');
                 e.preventDefault();
                 return;
             }
