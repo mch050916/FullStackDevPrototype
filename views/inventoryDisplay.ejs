@@ -192,7 +192,7 @@
             background-color: #f8f9fa;
         }
         
-        /* Column width distribution */
+        /* width of the column */
         .table th:nth-child(1), .table td:nth-child(1) { width: 8%; }  /* Item ID */
         .table th:nth-child(2), .table td:nth-child(2) { width: 12%; } /* Ingredient */
         .table th:nth-child(3), .table td:nth-child(3) { width: 10%; } /* Quantity */
@@ -202,7 +202,7 @@
         .table th:nth-child(7), .table td:nth-child(7) { width: 12%; } /* Expiration Date */
         .table th:nth-child(8), .table td:nth-child(8) { width: 8%; }  /* Status */
         .table th:nth-child(9), .table td:nth-child(9) { width: 8%; }  /* Cost */
-        .table th:nth-child(10), .table td:nth-child(10) { width: 12%; } /* Actions */
+        .table th:nth-child(10), .table td:nth-child(10) { width: 10%; } /* Actions */
         
         /* Summary cards styling */
         .summary-card {
@@ -480,7 +480,7 @@
         <% } %>
     </div>
 
-    <!-- save the data as a json string -->
+    <!-- save the data as json strings -->
     <div id="inventoryData" style="display: none;" data-inventory='<%- JSON.stringify(inventory || []) %>'></div>
 
     <script src="/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -614,6 +614,7 @@
             }
             
             // loop thorugh the filtered inventory to create a new table 
+            // added an edit button which leads to a form for user to edit item details 
             filteredInventory.forEach(item => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
@@ -627,13 +628,16 @@
                     <td><span class="badge ${getExpirationBadgeClass(item.expirationDate)}">${getExpirationStatus(item.expirationDate)}</span></td>
                     <td>${item.cost && item.cost > 0 ? '$' + item.cost.toFixed(2) : '-'}</td>
                     <td>
-                        <form action="/delete-inventory-33413126" method="POST" style="display: inline;">
-                            <input type="hidden" name="inventoryId" value="${item.inventoryId}">
-                            <button type="submit" class="btn btn-danger btn-sm" 
-                                    onclick="return confirm('Are you sure you want to delete this inventory item?')">
-                                Delete
-                            </button>
-                        </form>
+                        <div style="display: flex; flex-direction: column; gap: 5px; align-items: center;">
+                            <a href="/edit-inventory-33413126/${item.inventoryId}" class="btn btn-primary btn-sm" style="width: 50%;">Edit</a>
+                            <form action="/delete-inventory-33413126" method="POST" style="display: flex; justify-content: center; width: 100%;">
+                                <input type="hidden" name="inventoryId" value="${item.inventoryId}">
+                                <button type="submit" class="btn btn-danger btn-sm" style="width: 100%;"
+                                        onclick="return confirm('Are you sure you want to delete this inventory item?')">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(row);

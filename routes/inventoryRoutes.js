@@ -23,6 +23,12 @@ router.get('/delete-inventory-33413126', requireAuth, inventoryController.showDe
 // POST /delete-inventory-33413126 - Handle inventory deletion
 router.post('/delete-inventory-33413126', requireAuth, inventoryController.deleteInventoryItem);
 
+// GET /edit-inventory-33413126/:inventoryId - Show inventory edit form
+router.get('/edit-inventory-33413126/:inventoryId', requireAuth, inventoryController.showEditForm);
+
+// POST /edit-inventory-33413126/:inventoryId - Handle inventory update
+router.post('/edit-inventory-33413126/:inventoryId', requireAuth, inventoryController.updateInventoryItem);
+
 // API Routes for inventory
 // GET /api/inventory-33413126 - Get all inventory items for user
 router.get('/api/inventory-33413126', requireAuth, inventoryController.getInventory);

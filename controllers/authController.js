@@ -8,7 +8,7 @@ const User = require('../DataModels/User');
 // User Registration
 const register = async (req, res) => {
     try {
-        const { email, password, fullname, role, phone } = req.body;
+        const { email, password, fullname, role } = req.body;
         
         // Check if user already exists
         const existingUser = await User.findOne({ email: email.toLowerCase() });
@@ -24,8 +24,7 @@ const register = async (req, res) => {
             email: email.toLowerCase(),
             password,
             fullname,
-            role,
-            phone
+            role
         });
         
         await user.save();

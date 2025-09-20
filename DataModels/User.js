@@ -54,11 +54,6 @@ const userSchema = new mongoose.Schema({
         enum: ['admin', 'chef', 'manager'],
         default: 'chef'
     },
-    phone: {
-        type: String,
-        required: true,
-        match: [/^\+?[\d\s\-\(\)]+$/, 'Please enter a valid phone number']
-    }
 }, {
     timestamps: true // This adds createdAt and updatedAt automatically
 });
@@ -75,7 +70,6 @@ userSchema.methods.getSummary = function() {
         email: this.email,
         fullname: this.fullname,
         role: this.role,
-        phone: this.phone,
         createdAt: this.createdAt,
         updatedAt: this.updatedAt
     };

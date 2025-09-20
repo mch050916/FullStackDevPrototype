@@ -192,6 +192,108 @@ const showInventory = async (req, res) => {
     }
 };
 
+// Update an inventory item
+const updateInventoryItem = async (req, res) => {
+    try {
+        const { inventoryId } = req.params;
+        const updateData = req.body;
+
+        // Validate inventory ID format
+        const pattern = /^I-\d{5}$/;
+        if (!pattern.test(inventoryId)) {
+            console.error(`Invalid inventory ID format: ${inventoryId}`);
+            return res.redirect('/error-33413126');
+        }
+
+        // Check if inventory item exists and belongs to user
+        const existingItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.session.userId });
+        if (!existingItem) {
+            console.error(`Inventory item with ID ${inventoryId} not found`);
+            return res.redirect('/404-33413126');
+        }
+
+        // Validate update data
+        const validationErrors = validateInventoryData({ ...existingItem.toObject(), ...updateData });
+        if (validationErrors.length > 0) {
+            console.error('Inventory update validation errors:', validationErrors.join(', '));
+            return res.render('edit-inventory', {
+                error: validationErrors.join(', '),
+                inventoryItem: existingItem,
+                formData: updateData
+            });
+        }
+
+        // Additional date validation for updates
+        const purchaseDate = new Date(updateData.purchaseDate || existingItem.purchaseDate);
+        const expirationDate = new Date(updateData.expirationDate || existingItem.expirationDate);
+        
+        if (expirationDate <= purchaseDate) {
+            return res.render('edit-inventory', {
+                error: 'Expiration date must be after purchase date',
+                inventoryItem: existingItem,
+                formData: updateData
+            });
+        }
+
+        // Update the inventory item
+        const updatedItem = await InventoryItems.findOneAndUpdate(
+            { inventoryId: inventoryId, userId: req.session.userId },
+            updateData,
+            { new: true, runValidators: false } // Disable validators to avoid schema validation issues
+        );
+
+        if (!updatedItem) {
+            console.error(`Failed to update inventory item with ID ${inventoryId}`);
+            return res.redirect('/error-33413126');
+        }
+
+        console.log(`Inventory item updated successfully: ${updatedItem.ingredientName} (${updatedItem.inventoryId})`);
+        res.redirect('/inventory-33413126');
+
+    } catch (error) {
+        console.error('Error updating inventory item:', error);
+        if (error.name === 'ValidationError') {
+            const mongooseErrors = Object.values(error.errors).map(err => err.message);
+            return res.render('edit-inventory', {
+                error: mongooseErrors.join(', '),
+                inventoryItem: req.body,
+                formData: req.body
+            });
+        }
+        res.redirect('/error-33413126');
+    }
+};
+
+// Show inventory edit form
+const showEditForm = async (req, res) => {
+    try {
+        const { inventoryId } = req.params;
+
+        // Validate inventory ID format
+        const pattern = /^I-\d{5}$/;
+        if (!pattern.test(inventoryId)) {
+            return res.redirect('/error-33413126');
+        }
+
+        // Find the inventory item
+        const inventoryItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.session.userId });
+        
+        if (!inventoryItem) {
+            return res.redirect('/404-33413126');
+        }
+
+        res.render('edit-inventory', {
+            error: null,
+            inventoryItem: inventoryItem,
+            formData: inventoryItem
+        });
+
+    } catch (error) {
+        console.error('Error showing edit form:', error);
+        res.redirect('/error-33413126');
+    }
+};
+
 // Show inventory deletion form
 const showDeleteForm = (req, res) => {
     res.render('delete-inventory');
@@ -201,8 +303,10 @@ module.exports = {
     getInventory,
     getInventoryById,
     createInventoryItem,
+    updateInventoryItem,
     deleteInventoryItem,
     showCreateForm,
+    showEditForm,
     showInventory,
     showDeleteForm
 };

@@ -21,6 +21,7 @@ const authRoutes = require('./routes/authRoutes');
 const homeRoutes = require('./routes/homeRoutes');
 const recipeRoutes = require('./routes/recipeRoutes');
 const inventoryRoutes = require('./routes/inventoryRoutes');
+const reportRoutes = require('./routes/reportRoutes');
 const errorRoutes = require('./routes/errorRoutes');
 
 // Import middleware
@@ -61,6 +62,7 @@ app.use('/', homeRoutes);
 app.use('/', authRoutes);
 app.use('/', recipeRoutes);
 app.use('/', inventoryRoutes);
+app.use('/', reportRoutes);
 app.use('/', errorRoutes);
 
 // Start server

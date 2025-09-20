@@ -186,14 +186,19 @@
         <div class="actions">
             <h2>Quick Actions</h2>
             <div class="action-buttons">
+                <!-- All roles can access inventory -->
                 <a href="/inventory-33413126" class="action-btn">View Inventory</a>
                 <a href="/add-inventory-33413126" class="action-btn">Add Inventory Item</a>
-                <% if (userRole === 'chef' || userRole === 'admin') { %>
+                
+                <!-- Only Chef can access recipes -->
+                <% if (userRole === 'chef') { %>
                 <a href="/recipes-33413126" class="action-btn chef-only">View Recipes</a>
                 <a href="/add-recipe-33413126" class="action-btn chef-only">Add Recipe</a>
                 <% } %>
-                <% if (userRole === 'manager' || userRole === 'admin') { %>
-                <a href="/inventory-33413126" class="action-btn manager-only">Manage Inventory</a>
+                
+                <!-- Only Admin can access reports -->
+                <% if (userRole === 'admin') { %>
+                <a href="/reports-33413126" class="action-btn manager-only">View Reports</a>
                 <% } %>
             </div>
         </div>
