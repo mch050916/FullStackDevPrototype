@@ -82,18 +82,20 @@ const showReports = async (req, res) => {
 const generateInventoryReport = async (req, res) => {
     try {
         const inventoryItems = await InventoryItems.find({})
-            .populate('userId', 'fullname email')
             .sort({ expirationDate: 1 });
         
-        res.render('inventory-report', {
-            user: req.session.user,
-            userRole: req.session.userRole,
-            inventoryItems
+        res.json({
+            success: true,
+            data: inventoryItems,
+            message: 'Inventory report generated successfully'
         });
         
     } catch (error) {
         console.error('Error generating inventory report:', error);
-        res.redirect('/error-33413126');
+        res.status(500).json({
+            success: false,
+            message: 'Error generating inventory report'
+        });
     }
 };
 
@@ -125,15 +127,18 @@ const generateUserReport = async (req, res) => {
             };
         });
         
-        res.render('user-report', {
-            user: req.session.user,
-            userRole: req.session.userRole,
-            users: usersWithStats
+        res.json({
+            success: true,
+            data: usersWithStats,
+            message: 'User report generated successfully'
         });
         
     } catch (error) {
         console.error('Error generating user report:', error);
-        res.redirect('/error-33413126');
+        res.status(500).json({
+            success: false,
+            message: 'Error generating user report'
+        });
     }
 };
 

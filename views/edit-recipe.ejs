@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Recipe - CloudKitchen Pro</title>
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: wheat;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .hero-section {
+            background-color: whitesmoke;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 2px solid lightskyblue;
+        }
+        .welcome-message {
+            font-size: 2rem;
+            font-weight: bold;
+            color: black;
+            margin-bottom: 15px;
+        }
+        .subtitle {
+            font-size: 1.1rem;
+            color: gray;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .form-control, .form-select {
+            border: 2px solid lightslategray;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: gray;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+        .btn {
+            margin: 0 5px;
+            text-decoration: none;
+        }
+        .btn-success {
+            background: green;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+        .btn-primary {
+            background: red;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        .ingredient-item, .instruction-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .ingredient-item input, .instruction-item input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        .remove-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .add-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="hero-section">
+            <div class="welcome-message">Edit Recipe</div>
+            <div class="subtitle">Update your recipe details</div>
+        </div>
+
+        <% if (error) { %>
+            <div class="alert alert-danger" role="alert">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <form action="/edit-recipe-33413126/<%= recipe.recipeId %>" method="POST">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="title" class="form-label">Recipe Title</label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               value="<%= formData.title || '' %>" required minlength="3" maxlength="100">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="chef" class="form-label">Chef Name</label>
+                        <input type="text" class="form-control" id="chef" name="chef" 
+                               value="<%= formData.chef || '' %>" required minlength="2" maxlength="50">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="mealType" class="form-label">Meal Type</label>
+                        <select class="form-control" id="mealType" name="mealType" required>
+                            <option value="">Select Meal Type</option>
+                            <% ['Breakfast', 'Lunch', 'Dinner', 'Snack'].forEach(function(meal) { %>
+                                <option value="<%= meal %>" <%= (formData.mealType === meal) ? 'selected' : '' %>><%= meal %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="cuisineType" class="form-label">Cuisine Type</label>
+                        <select class="form-control" id="cuisineType" name="cuisineType" required>
+                            <option value="">Select Cuisine Type</option>
+                            <% ['Italian', 'Asian', 'Mexican', 'American', 'French', 'Indian', 'Mediterranean', 'Other'].forEach(function(cuisine) { %>
+                                <option value="<%= cuisine %>" <%= (formData.cuisineType === cuisine) ? 'selected' : '' %>><%= cuisine %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="difficulty" class="form-label">Difficulty</label>
+                        <select class="form-control" id="difficulty" name="difficulty" required>
+                            <option value="">Select Difficulty</option>
+                            <% ['Easy', 'Medium', 'Hard'].forEach(function(diff) { %>
+                                <option value="<%= diff %>" <%= (formData.difficulty === diff) ? 'selected' : '' %>><%= diff %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="prepTime" class="form-label">Prep Time (minutes)</label>
+                        <input type="number" class="form-control" id="prepTime" name="prepTime" 
+                               value="<%= formData.prepTime || '' %>" required min="1" max="480">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="servings" class="form-label">Servings</label>
+                        <input type="number" class="form-control" id="servings" name="servings" 
+                               value="<%= formData.servings || '' %>" required min="1" max="20">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Ingredients</label>
+                <div id="ingredients-container">
+                    <% if (formData.ingredients && formData.ingredients.length > 0) { %>
+                        <% formData.ingredients.forEach(function(ingredient, index) { %>
+                            <div class="ingredient-item">
+                                <input type="text" class="form-control" name="ingredients" 
+                                       value="<%= ingredient %>" required minlength="3">
+                                <button type="button" class="remove-btn" onclick="removeIngredient(this)">Remove</button>
+                            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="ingredient-item">
+                            <input type="text" class="form-control" name="ingredients" required minlength="3">
+                            <button type="button" class="remove-btn" onclick="removeIngredient(this)">Remove</button>
+                        </div>
+                    <% } %>
+                </div>
+                <button type="button" class="add-btn" onclick="addIngredient()">Add Ingredient</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Instructions</label>
+                <div id="instructions-container">
+                    <% if (formData.instructions && formData.instructions.length > 0) { %>
+                        <% formData.instructions.forEach(function(instruction, index) { %>
+                            <div class="instruction-item">
+                                <input type="text" class="form-control" name="instructions" 
+                                       value="<%= instruction %>" required minlength="10">
+                                <button type="button" class="remove-btn" onclick="removeInstruction(this)">Remove</button>
+                            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="instruction-item">
+                            <input type="text" class="form-control" name="instructions" required minlength="10">
+                            <button type="button" class="remove-btn" onclick="removeInstruction(this)">Remove</button>
+                        </div>
+                    <% } %>
+                </div>
+                <button type="button" class="add-btn" onclick="addInstruction()">Add Instruction</button>
+            </div>
+
+            <div class="form-group text-center mt-4">
+                <button type="submit" class="btn btn-success">Update Recipe</button>
+                <a href="/recipes-33413126" class="btn btn-primary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script src="/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function addIngredient() {
+            const container = document.getElementById('ingredients-container');
+            const div = document.createElement('div');
+            div.className = 'ingredient-item';
+            div.innerHTML = `
+                <input type="text" class="form-control" name="ingredients" required minlength="3">
+                <button type="button" class="remove-btn" onclick="removeIngredient(this)">Remove</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeIngredient(button) {
+            const container = document.getElementById('ingredients-container');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            }
+        }
+
+        function addInstruction() {
+            const container = document.getElementById('instructions-container');
+            const div = document.createElement('div');
+            div.className = 'instruction-item';
+            div.innerHTML = `
+                <input type="text" class="form-control" name="instructions" required minlength="10">
+                <button type="button" class="remove-btn" onclick="removeInstruction(this)">Remove</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeInstruction(button) {
+            const container = document.getElementById('instructions-container');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            }
+        }
+
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const ingredients = document.querySelectorAll('input[name="ingredients"]');
+            const instructions = document.querySelectorAll('input[name="instructions"]');
+            
+            if (ingredients.length === 0) {
+                alert('At least one ingredient is required');
+                e.preventDefault();
+                return;
+            }
+            
+            if (instructions.length === 0) {
+                alert('At least one instruction is required');
+                e.preventDefault();
+                return;
+            }
+            
+            // Check for empty ingredients
+            for (let ingredient of ingredients) {
+                if (!ingredient.value.trim()) {
+                    alert('All ingredients must be filled');
+                    e.preventDefault();
+                    return;
+                }
+            }
+            
+            // Check for empty instructions
+            for (let instruction of instructions) {
+                if (!instruction.value.trim()) {
+                    alert('All instructions must be filled');
+                    e.preventDefault();
+                    return;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

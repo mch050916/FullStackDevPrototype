@@ -160,6 +160,108 @@ const createRecipe = async (req, res) => {
     }
 };
 
+// Update recipe
+const updateRecipe = async (req, res) => {
+    try {
+        const { recipeId } = req.params;
+        const updateData = req.body;
+
+        // Validate recipe ID format
+        const pattern = /^R-\d{5}$/;
+        if (!pattern.test(recipeId)) {
+            return res.redirect('/error-33413126');
+        }
+
+        // Check if recipe exists and belongs to user
+        const existingRecipe = await Recipe.findOne({ recipeId: recipeId, userId: req.session.userId });
+        if (!existingRecipe) {
+            return res.redirect('/404-33413126');
+        }
+
+        // Check for duplicate recipe title per user (excluding current recipe)
+        if (updateData.title && updateData.title !== existingRecipe.title) {
+            const duplicateRecipe = await Recipe.findOne({
+                userId: req.session.userId,
+                title: updateData.title,
+                recipeId: { $ne: recipeId }
+            });
+
+            if (duplicateRecipe) {
+                return res.render('edit-recipe', {
+                    error: 'A recipe with this title already exists. Please choose a different title.',
+                    recipe: existingRecipe,
+                    formData: updateData
+                });
+            }
+        }
+
+        // Validate update data
+        const validationErrors = validateRecipeData({ ...existingRecipe.toObject(), ...updateData });
+        if (validationErrors.length > 0) {
+            return res.render('edit-recipe', {
+                error: validationErrors.join(', '),
+                recipe: existingRecipe,
+                formData: updateData
+            });
+        }
+
+        // Update the recipe
+        const updatedRecipe = await Recipe.findOneAndUpdate(
+            { recipeId: recipeId, userId: req.session.userId },
+            updateData,
+            { new: true, runValidators: true }
+        );
+
+        if (!updatedRecipe) {
+            return res.redirect('/error-33413126');
+        }
+
+        res.redirect('/recipes-33413126');
+
+    } catch (error) {
+        console.error('Error updating recipe:', error);
+        if (error.name === 'ValidationError') {
+            const mongooseErrors = Object.values(error.errors).map(err => err.message);
+            return res.render('edit-recipe', {
+                error: mongooseErrors.join(', '),
+                recipe: req.body,
+                formData: req.body
+            });
+        }
+        res.redirect('/error-33413126');
+    }
+};
+
+// Show recipe edit form
+const showEditForm = async (req, res) => {
+    try {
+        const { recipeId } = req.params;
+
+        // Validate recipe ID format
+        const pattern = /^R-\d{5}$/;
+        if (!pattern.test(recipeId)) {
+            return res.redirect('/error-33413126');
+        }
+
+        // Find the recipe
+        const recipe = await Recipe.findOne({ recipeId: recipeId, userId: req.session.userId });
+        
+        if (!recipe) {
+            return res.redirect('/404-33413126');
+        }
+
+        res.render('edit-recipe', {
+            error: null,
+            recipe: recipe,
+            formData: recipe
+        });
+
+    } catch (error) {
+        console.error('Error showing edit form:', error);
+        res.redirect('/error-33413126');
+    }
+};
+
 // Delete recipe
 const deleteRecipe = async (req, res) => {
     try {
@@ -193,8 +295,7 @@ const deleteRecipe = async (req, res) => {
             return res.redirect('/error-33413126');
         }
         
-        // Log successful deletion
-        console.log(`Recipe deleted successfully: ${deletedRecipe.title} (${deletedRecipe.recipeId})`);
+        // Recipe deleted successfully
         
         // Redirect to recipe list with success feedback
         res.redirect('/recipes-33413126');
@@ -233,8 +334,10 @@ module.exports = {
     getRecipes,
     getRecipeById,
     createRecipe,
+    updateRecipe,
     deleteRecipe,
     showCreateForm,
+    showEditForm,
     showRecipes,
     showDeleteForm
 };

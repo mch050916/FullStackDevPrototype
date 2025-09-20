@@ -23,6 +23,12 @@ router.get('/delete-recipe-33413126', requireAuth, requireRole(['chef']), recipe
 // POST /delete-recipe-33413126 - Handle recipe deletion 
 router.post('/delete-recipe-33413126', requireAuth, requireRole(['chef']), recipeController.deleteRecipe);
 
+// GET /edit-recipe-33413126/:recipeId - Show recipe edit form
+router.get('/edit-recipe-33413126/:recipeId', requireAuth, requireRole(['chef']), recipeController.showEditForm);
+
+// POST /edit-recipe-33413126/:recipeId - Handle recipe update
+router.post('/edit-recipe-33413126/:recipeId', requireAuth, requireRole(['chef']), recipeController.updateRecipe);
+
 // API Routes for recipes
 // GET /api/recipes-33413126 - Get all recipes for user 
 router.get('/api/recipes-33413126', requireAuth, requireRole(['chef']), recipeController.getRecipes);

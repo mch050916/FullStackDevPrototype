@@ -165,8 +165,7 @@ const deleteInventoryItem = async (req, res) => {
             return res.redirect('/error-33413126');
         }
         
-        // Log successful deletion
-        console.log(`Inventory item deleted successfully: ${deletedInventoryItem.ingredientName} (${deletedInventoryItem.inventoryId})`);
+        // Inventory item deleted successfully
         
         // Redirect to inventory list with success feedback
         res.redirect('/inventory-33413126');
@@ -247,7 +246,7 @@ const updateInventoryItem = async (req, res) => {
             return res.redirect('/error-33413126');
         }
 
-        console.log(`Inventory item updated successfully: ${updatedItem.ingredientName} (${updatedItem.inventoryId})`);
+        // Inventory item updated successfully
         res.redirect('/inventory-33413126');
 
     } catch (error) {
