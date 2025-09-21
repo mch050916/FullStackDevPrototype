@@ -160,6 +160,12 @@
         <div class="welcome">
             <h1>Welcome to CloudKitchen Pro!</h1>
             <p>Your professional kitchen management system</p>
+            <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                <p style="margin: 0; font-size: 0.9rem;">
+                    <strong>Student ID:</strong> 33413126 | 
+                    <strong>Name:</strong> <%= user.fullname %>
+                </p>
+            </div>
         </div>
 
         <div class="stats-grid">
@@ -181,6 +187,18 @@
                 <div class="stat-label">Your Recipes</div>
             </div>
             <% } %>
+            <% if (userRole === 'admin') { %>
+            <div class="stat-card">
+                <div class="stat-number"><%= stats.totalInventory %></div>
+                <div class="stat-label">System Overview</div>
+            </div>
+            <% } %>
+            <% if (userRole === 'manager') { %>
+            <div class="stat-card">
+                <div class="stat-number"><%= stats.totalInventory %></div>
+                <div class="stat-label">Inventory Management</div>
+            </div>
+            <% } %>
         </div>
 
         <div class="actions">
@@ -192,7 +210,9 @@
                 
                 <!-- Only Chef can access recipes -->
                 <% if (userRole === 'chef') { %>
-                <a href="/recipes-33413126" class="action-btn chef-only">View Recipes</a>
+                <a href="/my-recipes-33413126" class="action-btn chef-only">My Recipes</a>
+                <a href="/suggested-recipes-33413126" class="action-btn chef-only">Smart Suggestions</a>
+                <a href="/recipes-33413126" class="action-btn chef-only">All Recipes</a>
                 <a href="/add-recipe-33413126" class="action-btn chef-only">Add Recipe</a>
                 <% } %>
                 

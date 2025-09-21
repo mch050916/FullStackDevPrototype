@@ -11,6 +11,12 @@ const { requireAuth, requireRole } = require('../middleware/auth');
 // GET /recipes-33413126 - Show recipe listing page 
 router.get('/recipes-33413126', requireAuth, requireRole(['chef']), recipeController.showRecipes);
 
+// GET /my-recipes-33413126 - Show chef's personal recipes
+router.get('/my-recipes-33413126', requireAuth, requireRole(['chef']), recipeController.showMyRecipes);
+
+// GET /suggested-recipes-33413126 - Show inventory-based recipe suggestions
+router.get('/suggested-recipes-33413126', requireAuth, requireRole(['chef']), recipeController.showSuggestedRecipes);
+
 // GET /add-recipe-33413126 - Show recipe creation form 
 router.get('/add-recipe-33413126', requireAuth, requireRole(['chef']), recipeController.showCreateForm);
 

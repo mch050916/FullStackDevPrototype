@@ -5,6 +5,7 @@
 
 const path = require('path');
 const Recipe = require('../DataModels/recipe');
+const InventoryItems = require('../DataModels/InventoryItems');
 
 // Validation function for recipe data
 const validateRecipeData = (recipeData) => {
@@ -325,6 +326,74 @@ const showRecipes = async (req, res) => {
     }
 };
 
+// Show chef's personal recipes (My Recipes page)
+const showMyRecipes = async (req, res) => {
+    try {
+        const recipes = await Recipe.find({ userId: req.session.userId }).sort({ createdDate: -1 });
+        res.render('my-recipes', { 
+            recipes: recipes,
+            user: req.session.user
+        });
+    } catch (error) {
+        console.error('Error showing my recipes:', error);
+        res.redirect('/error-33413126');
+    }
+};
+
+// Show inventory-based recipe suggestions
+const showSuggestedRecipes = async (req, res) => {
+    try {
+        // Get all inventory items
+        const inventory = await InventoryItems.find({});
+        
+        // Get chef's recipes
+        const recipes = await Recipe.find({ userId: req.session.userId });
+        
+        // Create suggestions based on available ingredients
+        const suggestions = recipes.map(recipe => {
+            const availableIngredients = recipe.ingredients.filter(ingredient => {
+                return inventory.some(item => 
+                    item.ingredientName.toLowerCase().includes(ingredient.toLowerCase()) ||
+                    ingredient.toLowerCase().includes(item.ingredientName.toLowerCase())
+                );
+            });
+            
+            const cookabilityScore = (availableIngredients.length / recipe.ingredients.length) * 100;
+            
+            return {
+                ...recipe.toObject(),
+                availableIngredients,
+                missingIngredients: recipe.ingredients.filter(ingredient => 
+                    !availableIngredients.includes(ingredient)
+                ),
+                cookabilityScore: Math.round(cookabilityScore)
+            };
+        }).filter(recipe => recipe.cookabilityScore > 0)
+          .sort((a, b) => b.cookabilityScore - a.cookabilityScore);
+        
+        // Get inventory optimization suggestions
+        const expiringSoon = inventory.filter(item => {
+            const expirationDate = new Date(item.expirationDate);
+            const threeDaysFromNow = new Date();
+            threeDaysFromNow.setDate(threeDaysFromNow.getDate() + 3);
+            return expirationDate <= threeDaysFromNow;
+        });
+        
+        const lowStock = inventory.filter(item => item.quantity < 3);
+        
+        res.render('suggested-recipes', {
+            suggestions,
+            inventory,
+            expiringSoon,
+            lowStock,
+            user: req.session.user
+        });
+    } catch (error) {
+        console.error('Error showing suggested recipes:', error);
+        res.redirect('/error-33413126');
+    }
+};
+
 // Show recipe deletion form
 const showDeleteForm = (req, res) => {
     res.render('delete-recipe');
@@ -339,5 +408,7 @@ module.exports = {
     showCreateForm,
     showEditForm,
     showRecipes,
+    showMyRecipes,
+    showSuggestedRecipes,
     showDeleteForm
 };
