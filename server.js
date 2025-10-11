@@ -68,4 +68,4 @@ app.use('/', errorRoutes);
 // Start server
 app.listen(PORT, () => {
     console.log(`CloudKitchen Pro server running on http://localhost:${PORT}`);
-});
+}); 
