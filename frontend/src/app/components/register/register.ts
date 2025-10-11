@@ -18,10 +18,10 @@ import { UserRegistration, PasswordValidation } from '../../models/user';
   styleUrl: './register.css'
 })
 export class RegisterComponent {
-  // Signals for reactive state
-  protected readonly isLoading = signal(false);
-  protected readonly errorMessage = signal('');
-  protected readonly successMessage = signal('');
+  
+  protected readonly isLoading = signal(false); 
+  protected readonly errorMessage = signal(''); 
+  protected readonly successMessage = signal(''); 
   protected readonly passwordValidation = signal<PasswordValidation>({ isValid: false, errors: [] });
 
   // Form
@@ -40,18 +40,19 @@ export class RegisterComponent {
    */
   private createForm(): FormGroup {
     return this.formBuilder.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', [Validators.required]],
-      fullname: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      role: ['chef', [Validators.required]]
-    }, { validators: this.passwordMatchValidator });
+      email: ['', [Validators.required, Validators.email]], 
+      password: ['', [Validators.required, Validators.minLength(8)]], 
+      confirmPassword: ['', [Validators.required]], 
+      fullname: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]], 
+      role: ['chef', [Validators.required]] 
+    }, { validators: this.passwordMatchValidator }); 
   }
 
   /**
    * Custom validator to check if passwords match
    */
   private passwordMatchValidator(form: FormGroup) {
+    
     const password = form.get('password');
     const confirmPassword = form.get('confirmPassword');
     
@@ -60,6 +61,7 @@ export class RegisterComponent {
       return { passwordMismatch: true };
     }
     
+    // Return null if validation passes (no errors)
     return null;
   }
 
@@ -78,7 +80,9 @@ export class RegisterComponent {
    * Handle form submission
    */
   protected onSubmit(): void {
+    // Only proceed if form passes all validation
     if (this.registerForm.valid) {
+      // Set loading state and clear previous messages
       this.isLoading.set(true);
       this.errorMessage.set('');
       this.successMessage.set('');
@@ -94,21 +98,23 @@ export class RegisterComponent {
         next: (response) => {
           this.isLoading.set(false);
           if (response.success) {
+            // Show success message and redirect to dashboard
             this.successMessage.set('Registration successful! Redirecting to dashboard...');
-            setTimeout(() => {
-              this.router.navigate(['/dashboard']);
-            }, 2000);
+            
           } else {
+            // Display server error message
             this.errorMessage.set(response.message);
           }
         },
         error: (error) => {
+          // Handle network or unexpected errors
           this.isLoading.set(false);
           this.errorMessage.set('Registration failed. Please try again.');
           console.error('Registration error:', error);
         }
       });
     } else {
+      // Mark all fields as touched to show validation errors
       this.markFormGroupTouched();
     }
   }

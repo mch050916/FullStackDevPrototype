@@ -18,10 +18,10 @@ import { UserLogin } from '../../models/user';
   styleUrl: './login.css'
 })
 export class LoginComponent {
-  // Signals for reactive state
-  protected readonly isLoading = signal(false);
-  protected readonly errorMessage = signal('');
-  protected readonly successMessage = signal('');
+  // Signals for reactive state - automatically trigger UI updates when changed
+  protected readonly isLoading = signal(false); // Tracks login request status
+  protected readonly errorMessage = signal(''); // Stores error messages from server
+  protected readonly successMessage = signal(''); // Stores success messages
 
   // Form
   protected loginForm: FormGroup;
@@ -40,12 +40,12 @@ export class LoginComponent {
   private createForm(): FormGroup {
     return this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]]
+      password: ['', [Validators.required]] 
     });
   }
 
   /**
-   * Handle form submission
+   * Form submission
    */
   protected onSubmit(): void {
     if (this.loginForm.valid) {

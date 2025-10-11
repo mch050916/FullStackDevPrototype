@@ -17,11 +17,14 @@ export class AuthService {
   
   // Signals for reactive state management
   private currentUserSubject = new BehaviorSubject<User | null>(null);
+  
   public currentUser$ = this.currentUserSubject.asObservable();
   
-  // Computed signals
+  // isAuthenticated: true if user exists, false if null
   public isAuthenticated = computed(() => this.currentUserSubject.value !== null);
+  // currentUser: returns the current user object or null
   public currentUser = computed(() => this.currentUserSubject.value);
+  // userRole: returns the user's role or null if no user
   public userRole = computed(() => this.currentUserSubject.value?.role || null);
 
   constructor(private http: HttpClient) {
@@ -37,16 +40,22 @@ export class AuthService {
     
     return this.http.post<AuthResponse>(url, userData).pipe(
       map(response => {
+        // If registration successful and user data received, update state
         if (response.success && response.user) {
+          // Update the current user state 
           this.currentUserSubject.next(response.user);
+          // Send user data to localStorage for session management
           this.setSessionData(response.user);
         }
         return response;
       }),
+      // Handle any HTTP errors gracefully
       catchError(error => {
         console.error('Registration error:', error);
+        // Return an error response 
         return of({
           success: false,
+          // Extract error message from server response or use the default error message
           message: error.error?.message || 'Registration failed. Please try again.'
         });
       })
@@ -140,6 +149,7 @@ export class AuthService {
    */
   hasRole(requiredRole: string | string[]): boolean {
     const user = this.currentUserSubject.value;
+    // Return false if no user is logged in
     if (!user) return false;
     
     if (Array.isArray(requiredRole)) {
