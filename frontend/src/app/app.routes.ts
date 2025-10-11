@@ -16,7 +16,6 @@ export const routes: Routes = [
   // Authentication routes - accessible without authentication
   {
     path: 'login',
-    // Lazy loading: component is only loaded when route is accessed
     loadComponent: () => import('./components/login/login').then(m => m.LoginComponent)
   },
   {

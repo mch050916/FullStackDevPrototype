@@ -97,11 +97,13 @@ export class RegisterComponent {
       this.authService.register(userData).subscribe({
         next: (response) => {
           this.isLoading.set(false);
-          if (response.success) {
-            // Show success message and redirect to dashboard
-            this.successMessage.set('Registration successful! Redirecting to dashboard...');
-            
-          } else {
+            if (response.success) {
+              // Show success message and redirect to dashboard
+              this.successMessage.set('Registration successful! Redirecting to dashboard...');
+              setTimeout(() => {
+                this.router.navigate(['/dashboard']);
+              }, 2000);
+            } else {
             // Display server error message
             this.errorMessage.set(response.message);
           }
