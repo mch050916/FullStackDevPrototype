@@ -45,8 +45,8 @@ app.use(session({
     resave: false,
     saveUninitialized: false,
     cookie: {
-        secure: false, // Set to true in production with HTTPS
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        secure: false, 
+        maxAge: 24 * 60 * 60 * 1000 
     }
 }));
 
@@ -68,5 +68,4 @@ app.use('/', errorRoutes);
 // Start server
 app.listen(PORT, () => {
     console.log(`CloudKitchen Pro server running on http://localhost:${PORT}`);
-    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 });

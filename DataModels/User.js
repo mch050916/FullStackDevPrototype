@@ -58,7 +58,7 @@ const userSchema = new mongoose.Schema({
     timestamps: true // This adds createdAt and updatedAt automatically
 });
 
-// Method to compare password (simple string comparison)
+// Method to compare password
 userSchema.methods.comparePassword = function(candidatePassword) {
     return candidatePassword === this.password;
 };
