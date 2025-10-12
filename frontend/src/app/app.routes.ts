@@ -32,10 +32,22 @@ export const routes: Routes = [
     path: 'dashboard',
     loadComponent: () => import('./components/dashboard/dashboard').then(m => m.DashboardComponent)
   },
+  
+  // Recipe routes
   {
     path: 'recipes',
-    loadComponent: () => import('./components/recipes/recipes').then(m => m.RecipesComponent)
+    loadComponent: () => import('./components/recipe-list/recipe-list').then(m => m.RecipeListComponent)
   },
+  {
+    path: 'recipes/add',
+    loadComponent: () => import('./components/recipe-create/recipe-create').then(m => m.RecipeCreateComponent)
+  },
+  {
+    path: 'recipes/:id',
+    loadComponent: () => import('./components/recipe-detail/recipe-detail').then(m => m.RecipeDetailComponent)
+  },
+  
+  // Inventory routes
   {
     path: 'inventory',
     loadComponent: () => import('./components/inventory/inventory').then(m => m.InventoryComponent)
