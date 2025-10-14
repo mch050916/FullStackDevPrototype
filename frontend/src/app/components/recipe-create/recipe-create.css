@@ -2,6 +2,11 @@
  * Recipe Creation Component Styles
  */
 
+/* Prevent textarea resizing */
+.instruction-textarea {
+  resize: none;
+}
+
 .recipe-create-container {
   min-height: 100vh;
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
@@ -10,7 +15,7 @@
 
 /* Header Styles */
 .recipe-create-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: blue;
   color: white;
   padding: 2rem 0;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -55,14 +60,14 @@
 }
 
 .form-card .card-header {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  background: lightgray;
   border-bottom: 2px solid #dee2e6;
   border-radius: 15px 15px 0 0 !important;
   padding: 1.25rem 1.5rem;
 }
 
 .form-card .card-title {
-  color: #2c3e50;
+  color: black;
   font-weight: 700;
   font-size: 1.25rem;
 }
@@ -88,19 +93,19 @@
 
 .form-control:focus,
 .form-select:focus {
-  border-color: #667eea;
+  border-color: #0c5460;
   box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
   background-color: #fff;
 }
 
 .form-control.is-invalid,
 .form-select.is-invalid {
-  border-color: #dc3545;
+  border-color: red;
 }
 
 .form-control.is-invalid:focus,
 .form-select.is-invalid:focus {
-  border-color: #dc3545;
+  border-color: red;
   box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
 }
 
@@ -109,7 +114,7 @@
   width: 100%;
   margin-top: 0.25rem;
   font-size: 0.875rem;
-  color: #dc3545;
+  color: red;
 }
 
 .form-text {
@@ -130,7 +135,7 @@
   border-right: none;
   border-radius: 10px 0 0 10px;
   font-weight: 600;
-  color: #667eea;
+  color: blue;
   min-width: 3rem;
   justify-content: center;
 }
@@ -156,7 +161,7 @@
 }
 
 .form-actions-card .card-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: blue;
   color: white;
   border-radius: 15px 15px 0 0 !important;
   padding: 1.25rem 1.5rem;
@@ -242,49 +247,42 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: blueviolet;
   border: none;
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+  color: white;
+  background: blueviolet;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .btn-success {
-  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  background: green;
   border: none;
 }
 
-.btn-success:hover {
-  background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-}
-
 .btn-outline-secondary {
-  border: 2px solid #6c757d;
-  color: #6c757d;
+  border: 2px solid lightgray;
+  color: gray;
 }
 
 .btn-outline-secondary:hover {
   background-color: #6c757d;
   border-color: #6c757d;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  color: white;
 }
 
 .btn-outline-danger {
-  border: 2px solid #dc3545;
-  color: #dc3545;
+  border: 2px solid red;
+  color: red;
 }
 
 .btn-outline-danger:hover {
-  background-color: #dc3545;
-  border-color: #dc3545;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  color: white;
+  background-color: red;
+  border-color: red;
 }
 
 .btn-outline-light {

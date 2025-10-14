@@ -238,6 +238,7 @@
                           (click)="removeIngredient(i)"
                           [disabled]="!canRemoveIngredient()"
                         >
+                          Delete
                         </button>
                       </div>
                       @if (getArrayFieldError('ingredients', i, 'value')) {
@@ -276,7 +277,7 @@
                       <div class="input-group">
                         <span class="input-group-text">{{ i + 1 }}</span>
                         <textarea 
-                          class="form-control" 
+                          class="form-control instruction-textarea" 
                           [class.is-invalid]="getArrayFieldError('instructions', i, 'value')"
                           formControlName="value"
                           placeholder="Enter instruction step"
@@ -288,6 +289,7 @@
                           (click)="removeInstruction(i)"
                           [disabled]="!canRemoveInstruction()"
                         >
+                          Delete
                         </button>
                       </div>
                       @if (getArrayFieldError('instructions', i, 'value')) {

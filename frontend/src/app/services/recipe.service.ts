@@ -354,37 +354,6 @@ export class RecipeService {
   }
 
   /**
-   * Delete recipe
-   */
-  deleteRecipe(recipeId: string): Observable<RecipeResponse> {
-    const url = `${this.API_BASE_URL}/api/delete-recipe-${this.STUDENT_ID}`;
-    
-    return this.http.post<RecipeResponse>(url, { recipeId }).pipe(
-      map(response => {
-        if (response.success) {
-          // Remove recipe from the list
-          const currentRecipes = this.recipesSubject.value;
-          const filteredRecipes = currentRecipes.filter(recipe => recipe.recipeId !== recipeId);
-          this.recipesSubject.next(filteredRecipes);
-        }
-        this.isLoading.set(false);
-        this.errorMessage.set('');
-        return response;
-      }),
-      catchError(error => {
-        console.error('Error deleting recipe:', error);
-        this.isLoading.set(false);
-        this.errorMessage.set('Failed to delete recipe. Please try again.');
-        return of({
-          success: false,
-          message: error.error?.message || 'Failed to delete recipe. Please try again.'
-        });
-      })
-    );
-  }
-
-
-  /**
    * Get meal types
    */
   getMealTypes(): string[] {
@@ -411,6 +380,38 @@ export class RecipeService {
   refreshRecipes(): void {
     this.isLoading.set(true);
     this.getRecipes().subscribe();
+  }
+
+  /**
+   * Delete recipe
+   */
+  deleteRecipe(recipeId: string): Observable<RecipeResponse> {
+    this.isLoading.set(true);
+    
+    // Simulate deletion with test data
+    const currentRecipes = this.recipesSubject.value;
+    const recipeIndex = currentRecipes.findIndex(recipe => recipe.recipeId === recipeId);
+    
+    if (recipeIndex === -1) {
+      this.isLoading.set(false);
+      this.errorMessage.set('Recipe not found');
+      return of({
+        success: false,
+        message: 'Recipe not found'
+      });
+    }
+
+    // Remove recipe from list
+    const updatedRecipes = currentRecipes.filter(recipe => recipe.recipeId !== recipeId);
+    this.recipesSubject.next(updatedRecipes);
+
+    this.isLoading.set(false);
+    this.errorMessage.set('');
+    
+    return of({
+      success: true,
+      message: 'Recipe deleted successfully!'
+    });
   }
 
   /**

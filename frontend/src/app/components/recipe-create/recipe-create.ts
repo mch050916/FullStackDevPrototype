@@ -41,7 +41,7 @@ export class RecipeCreateComponent {
    */
   private createForm(): FormGroup {
     // Get current user's fullname for auto-filling chef field
-    const currentUser = this.authService.getCurrentUser();
+    const currentUser = this.authService.currentUser();
     const chefName = currentUser?.fullname || '';
     
     return this.formBuilder.group({

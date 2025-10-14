@@ -3,12 +3,14 @@
  * Displays all recipes in a responsive data table with search, filter, and action capabilities
  */
 
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RecipeService } from '../../services/recipe.service';
 import { Recipe, RecipeSummary } from '../../models/recipe';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { RecipeEditComponent } from '../recipe-edit/recipe-edit';
 
 @Component({
   selector: 'app-recipe-list',
@@ -98,6 +100,11 @@ export class RecipeListComponent implements OnInit {
   protected readonly totalRecipes = computed(() => this.recipeService.recipes().length);
   protected readonly filteredCount = computed(() => this.filteredRecipes().length);
 
+  // Injected services
+  private modalService = inject(NgbModal);
+  
+  deleteConfirmationTemplate: any;
+
   constructor(
     private recipeService: RecipeService,
     private router: Router
@@ -146,32 +153,6 @@ export class RecipeListComponent implements OnInit {
    */
   protected editRecipe(recipeId: string): void {
     this.router.navigate(['/recipes', recipeId, 'edit']);
-  }
-
-  /**
-   * Delete recipe with confirmation
-   */
-  protected deleteRecipe(recipe: Recipe): void {
-    const confirmed = confirm(`Are you sure you want to delete "${recipe.title}"? This action cannot be undone.`);
-    
-    if (confirmed) {
-      this.isLoading.set(true);
-      this.recipeService.deleteRecipe(recipe.recipeId).subscribe({
-        next: (response) => {
-          this.isLoading.set(false);
-          if (response.success) {
-            // Recipe deleted successfully - the service automatically updates the list
-          } else {
-            this.errorMessage.set(response.message);
-          }
-        },
-        error: (error) => {
-          this.isLoading.set(false);
-          this.errorMessage.set('Failed to delete recipe. Please try again.');
-          console.error('Recipe deletion error:', error);
-        }
-      });
-    }
   }
 
   /**
@@ -309,5 +290,63 @@ export class RecipeListComponent implements OnInit {
    */
   protected getEasyRecipeCount(): number {
     return this.filteredRecipes().filter(r => r.difficulty === 'Easy').length;
+  }
+
+  /**
+   * Open edit recipe modal
+   */
+  protected openEditModal(recipe: Recipe): void {
+    const modalRef = this.modalService.open(RecipeEditComponent, {
+      size: 'lg',
+      ariaLabelledBy: 'modal-basic-title'
+    });
+
+    // Pass recipe data to the modal
+    modalRef.componentInstance.recipe = recipe;
+
+    // Handle modal result
+    modalRef.result.then((result) => {
+      if (result === 'updated') {
+        // If the recipe was updated, refresh the list
+        this.loadRecipes();
+      }
+    }).catch((error) => {
+      console.log('Edit modal dismissed:', error);
+    });
+  }
+
+  /**
+   * Open delete confirmation modal
+   */
+  protected openDeleteModal(recipe: Recipe): void {
+    const modalRef = this.modalService.open(this.deleteConfirmationTemplate, {
+      ariaLabelledBy: 'modal-basic-title'
+    });
+
+    modalRef.result.then((result) => {
+      if (result === 'delete') {
+        this.deleteRecipe(recipe);
+      }
+    }).catch((error) => {
+      console.log('Delete modal dismissed:', error);
+    });
+  }
+
+  /**
+   * Delete recipe after confirmation
+   */
+  private deleteRecipe(recipe: Recipe): void {
+    this.recipeService.deleteRecipe(recipe.recipeId).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.loadRecipes(); 
+        } else {
+          this.errorMessage.set(response.message || 'Failed to delete recipe');
+        }
+      },
+      error: (error) => {
+        this.errorMessage.set(error.message || 'Failed to delete recipe. Please try again.');
+      }
+    });
   }
 }
