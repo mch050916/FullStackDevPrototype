@@ -1,12 +1,12 @@
 /**
  * CloudKitchen Pro Server
- * Main application entry point with MongoDB integration and MVC structure
+ * Main application entry point
  */
 
 const express = require('express');
 const path = require('path');
-const session = require('express-session');
 const mongoose = require('mongoose');
+const cors = require('cors');
 
 // Import database connection
 const { connectToMongoDB } = require('./db/connection');
@@ -34,21 +34,14 @@ const PORT = 8080;
 connectToMongoDB();
 
 // Middleware
+app.use(cors({
+  origin: 'http://localhost:4200', // Allow Angular frontend
+  credentials: true 
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 app.use('/node_modules', express.static(path.join(__dirname, 'node_modules')));
-
-// Task 2: Session middleware for user authentication
-app.use(session({
-    secret: 'cloudkitchen-pro-secret-key-33413126',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        secure: false, 
-        maxAge: 24 * 60 * 60 * 1000 
-    }
-}));
 
 // Make user data available to all views
 app.use(makeUserDataAvailable);

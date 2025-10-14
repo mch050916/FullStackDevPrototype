@@ -296,4 +296,18 @@ export class RecipeListComponent implements OnInit {
   protected formatDate(date: Date): string {
     return new Date(date).toLocaleDateString();
   }
+
+  /**
+   * Get count of dinner recipes
+   */
+  protected getDinnerRecipeCount(): number {
+    return this.filteredRecipes().filter(r => r.mealType === 'Dinner').length;
+  }
+
+  /**
+   * Get count of easy recipes
+   */
+  protected getEasyRecipeCount(): number {
+    return this.filteredRecipes().filter(r => r.difficulty === 'Easy').length;
+  }
 }

@@ -10,7 +10,6 @@
           <!-- Success Message -->
           @if (successMessage()) {
             <div class="alert alert-success alert-dismissible fade show" role="alert">
-              <i class="fas fa-check-circle me-2"></i>
               {{ successMessage() }}
               <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
@@ -19,7 +18,6 @@
           <!-- Error Message -->
           @if (errorMessage()) {
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
-              <i class="fas fa-exclamation-triangle me-2"></i>
               {{ errorMessage() }}
               <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
@@ -67,7 +65,7 @@
                   <ul class="list-unstyled mt-1">
                     @for (error of passwordValidation().errors; track error) {
                       <li class="text-danger small">
-                        <i class="fas fa-times me-1"></i>{{ error }}
+                        {{ error }}
                       </li>
                     }
                   </ul>
@@ -76,7 +74,7 @@
               @if (passwordValidation().isValid) {
                 <div class="mt-2">
                   <small class="text-success">
-                    <i class="fas fa-check me-1"></i>Password meets all requirements
+                    Password meets all requirements
                   </small>
                 </div>
               }
@@ -116,6 +114,17 @@
               }
             </div>
 
+            <!-- Phone Field -->
+            <div class="mb-3">
+              <label for="phone" class="form-label">Phone Number</label>
+              <input 
+                type="tel" 
+                class="form-control" 
+                id="phone"
+                formControlName="phone"
+                placeholder="Enter your phone number (optional)">
+            </div>
+
             <!-- Role Field -->
             <div class="mb-4">
               <label for="role" class="form-label">Role</label>
@@ -145,7 +154,7 @@
                   <span class="spinner-border spinner-border-sm me-2" role="status"></span>
                   Registering...
                 } @else {
-                  <i class="fas fa-user-plus me-2"></i>Register
+                  Register
                 }
               </button>
             </div>

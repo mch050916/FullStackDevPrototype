@@ -1,0 +1,10 @@
+/* Global styles for the application */
+.app-container {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.app-container h1 {
+  color: #333;
+  text-align: center;
+}

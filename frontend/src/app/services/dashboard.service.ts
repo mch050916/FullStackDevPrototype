@@ -55,39 +55,29 @@ export class DashboardService {
    * Fetch dashboard data from backend
    */
   fetchDashboardData(): Observable<DashboardData> {
-    const url = `${this.API_BASE_URL}/api/dashboard-${this.STUDENT_ID}`;
+    // For now, return test data directly from sampleData
+    const testData: DashboardData = {
+      user: {
+        userId: 'Cheuk Hin Chester Man-33413126',
+        email: 'chef@gmail.com',
+        fullname: 'Cheuk Hin Chester Man',
+        role: 'chef'
+      },
+      userRole: 'chef',
+      stats: {
+        totalUsers: 1,
+        totalRecipes: 5,
+        totalInventory: 10,
+        userRecipes: 5
+      }
+    };
+
+    // Update the dashboard with test data
+    this.dashboardDataSubject.next(testData);
+    this.isLoading.set(false);
+    this.errorMessage.set('');
     
-    return this.http.get<DashboardData>(url).pipe(
-      map(response => {
-        // Update the dashboard
-        this.dashboardDataSubject.next(response);
-        this.isLoading.set(false);
-        this.errorMessage.set('');
-        return response;
-      }),
-      catchError(error => {
-        console.error('Dashboard data fetch error:', error);
-        this.isLoading.set(false);
-        this.errorMessage.set('Failed to load dashboard data. Please try again.');
-        
-        // Return fallback data
-        return of({
-          user: {
-            userId: 'U-00000',
-            email: 'user@example.com',
-            fullname: 'User',
-            role: 'chef'
-          },
-          userRole: 'chef',
-          stats: {
-            totalUsers: 0,
-            totalRecipes: 0,
-            totalInventory: 0,
-            userRecipes: 0
-          }
-        });
-      })
-    );
+    return of(testData);
   }
 
   /**
@@ -97,11 +87,8 @@ export class DashboardService {
     // Update dashboard data every 30 seconds
     timer(0, 30000).pipe(
       switchMap(() => {
-        // Only fetch if user is authenticated
-        if (this.authService.isAuthenticated()) {
-          return this.fetchDashboardData();
-        }
-        return of(null);
+        // Always fetch test data for now
+        return this.fetchDashboardData();
       })
     ).subscribe();
   }
@@ -137,28 +124,28 @@ export class DashboardService {
     return [
       {
         title: 'View Recipes',
-        icon: 'fas fa-book-open',
+        icon: '',
         route: '/recipes',
         color: 'primary',
         description: 'Browse all recipes'
       },
       {
         title: 'Add Recipe',
-        icon: 'fas fa-plus-circle',
+        icon: '',
         route: '/recipes/add',
         color: 'success',
         description: 'Create new recipe'
       },
       {
         title: 'View Inventory',
-        icon: 'fas fa-boxes',
+        icon: '',
         route: '/inventory',
         color: 'info',
         description: 'Check inventory items'
       },
       {
         title: 'Add Inventory',
-        icon: 'fas fa-plus-square',
+        icon: '',
         route: '/inventory/add',
         color: 'warning',
         description: 'Add new inventory item'

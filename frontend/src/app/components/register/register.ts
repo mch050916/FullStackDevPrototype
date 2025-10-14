@@ -40,12 +40,13 @@ export class RegisterComponent {
    */
   private createForm(): FormGroup {
     return this.formBuilder.group({
-      email: ['', [Validators.required, Validators.email]], 
-      password: ['', [Validators.required, Validators.minLength(8)]], 
-      confirmPassword: ['', [Validators.required]], 
-      fullname: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]], 
-      role: ['chef', [Validators.required]] 
-    }, { validators: this.passwordMatchValidator }); 
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      confirmPassword: ['', [Validators.required]],
+      fullname: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      phone: [''], // Make phone optional
+      role: ['chef', [Validators.required]]
+    }, { validators: this.passwordMatchValidator });
   }
 
   /**
@@ -91,6 +92,7 @@ export class RegisterComponent {
         email: this.registerForm.value.email,
         password: this.registerForm.value.password,
         fullname: this.registerForm.value.fullname,
+        phone: this.registerForm.value.phone || '', // Handle optional phone field
         role: this.registerForm.value.role
       };
 
@@ -98,10 +100,10 @@ export class RegisterComponent {
         next: (response) => {
           this.isLoading.set(false);
             if (response.success) {
-              // Show success message and redirect to dashboard
-              this.successMessage.set('Registration successful! Redirecting to dashboard...');
+              // Show success message and redirect to login page
+              this.successMessage.set('Registration successful! Please login with your credentials. Redirecting to login...');
               setTimeout(() => {
-                this.router.navigate(['/dashboard']);
+                this.router.navigate(['/login']);
               }, 2000);
             } else {
             // Display server error message

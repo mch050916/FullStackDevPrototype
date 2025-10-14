@@ -6,8 +6,7 @@
       <div class="row align-items-center">
         <div class="col-md-6">
           <h1 class="dashboard-title">
-            <i class="fas fa-tachometer-alt me-2"></i>
-            Main Dashboard
+            Dashboard
           </h1>
         </div>
         <div class="col-md-6 text-end">
@@ -15,7 +14,7 @@
             @if (currentUser()) {
               <span class="user-name me-3">{{ currentUser()?.fullname }}</span>
               <button class="btn btn-outline-light btn-sm" (click)="logout()">
-                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                Logout
               </button>
             }
           </div>
@@ -29,7 +28,6 @@
     <!-- Error Message -->
     @if (errorMessage()) {
       <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="fas fa-exclamation-triangle me-2"></i>
         {{ errorMessage() }}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
       </div>
@@ -50,7 +48,7 @@
           <div class="card student-info-card">
             <div class="card-body">
               <h5 class="card-title">
-                <i class="fas fa-user-graduate me-2"></i>Student Information
+                Student Information
               </h5>
               <div class="row">
                 <div class="col-md-6">
@@ -60,7 +58,7 @@
                 <div class="col-md-6 text-end">
                   <!-- Custom Logo -->
                   <div class="logo-container">
-                    <img src="assets/logo.svg" alt="CloudKitchen Pro Logo" class="custom-logo">
+                    <img src="Logo.svg" alt="CloudKitchen Pro Logo" class="custom-logo">
                   </div>
                 </div>
               </div>
@@ -76,7 +74,6 @@
             <div class="card welcome-card">
               <div class="card-body">
                 <h4 class="welcome-message">
-                  <i class="fas fa-hand-wave me-2"></i>
                   Welcome, {{ currentUser()?.fullname }}!
                 </h4>
                 <div class="row mt-3">
@@ -101,14 +98,14 @@
         <div class="col-12">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <h3 class="section-title">
-              <i class="fas fa-chart-bar me-2"></i>Real-time Statistics
+              Real-time Statistics
             </h3>
             <div class="d-flex align-items-center">
               <small class="text-muted me-3">
                 Last updated: {{ formatDate(lastUpdated()) }}
               </small>
               <button class="btn btn-outline-primary btn-sm" (click)="refreshDashboard()">
-                <i class="fas fa-sync-alt me-1"></i>Refresh
+                Refresh
               </button>
             </div>
           </div>
@@ -122,7 +119,6 @@
             <div class="card stats-card stats-card-primary">
               <div class="card-body text-center">
                 <div class="stats-icon">
-                  <i class="fas fa-users"></i>
                 </div>
                 <h3 class="stats-number">{{ stats()?.totalUsers || 0 }}</h3>
                 <p class="stats-label">Total Users</p>
@@ -133,7 +129,6 @@
             <div class="card stats-card stats-card-success">
               <div class="card-body text-center">
                 <div class="stats-icon">
-                  <i class="fas fa-book-open"></i>
                 </div>
                 <h3 class="stats-number">{{ stats()?.totalRecipes || 0 }}</h3>
                 <p class="stats-label">Total Recipes</p>
@@ -144,7 +139,6 @@
             <div class="card stats-card stats-card-warning">
               <div class="card-body text-center">
                 <div class="stats-icon">
-                  <i class="fas fa-boxes"></i>
                 </div>
                 <h3 class="stats-number">{{ stats()?.totalInventory || 0 }}</h3>
                 <p class="stats-label">Inventory Items</p>
@@ -155,7 +149,6 @@
             <div class="card stats-card stats-card-info">
               <div class="card-body text-center">
                 <div class="stats-icon">
-                  <i class="fas fa-user-chef"></i>
                 </div>
                 <h3 class="stats-number">{{ stats()?.userRecipes || 0 }}</h3>
                 <p class="stats-label">My Recipes</p>
@@ -169,7 +162,7 @@
       <div class="row">
         <div class="col-12">
           <h3 class="section-title mb-3">
-            <i class="fas fa-bolt me-2"></i>Quick Actions
+            Quick Actions
           </h3>
         </div>
       </div>
@@ -185,7 +178,7 @@
                 <h5 class="action-title">{{ action.title }}</h5>
                 <p class="action-description">{{ action.description }}</p>
                 <button class="btn btn-outline-primary btn-sm">
-                  <i class="fas fa-arrow-right me-1"></i>Go
+                  Go
                 </button>
               </div>
             </div>

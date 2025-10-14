@@ -177,7 +177,8 @@ export class RecipeDetailComponent implements OnInit {
   /**
    * Format date for display
    */
-  protected formatDate(date: Date): string {
+  protected formatDate(date: Date | null | undefined): string {
+    if (!date) return 'Not available';
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
@@ -188,7 +189,8 @@ export class RecipeDetailComponent implements OnInit {
   /**
    * Format date and time for display
    */
-  protected formatDateTime(date: Date): string {
+  protected formatDateTime(date: Date | null | undefined): string {
+    if (!date) return 'Not available';
     return new Date(date).toLocaleString('en-US', {
       year: 'numeric',
       month: 'long',

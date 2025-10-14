@@ -22,7 +22,7 @@ export class AuthService {
   
   // isAuthenticated: true if user exists, false if null
   public isAuthenticated = computed(() => this.currentUserSubject.value !== null);
-  // currentUser: returns the current user object or null
+  // currentUser: returns the current user or null
   public currentUser = computed(() => this.currentUserSubject.value);
   // userRole: returns the user's role or null if no user
   public userRole = computed(() => this.currentUserSubject.value?.role || null);
@@ -36,7 +36,7 @@ export class AuthService {
    * Register a new user
    */
   register(userData: UserRegistration): Observable<AuthResponse> {
-    const url = `${this.API_BASE_URL}/register-${this.STUDENT_ID}`;
+    const url = `${this.API_BASE_URL}/api/register-${this.STUDENT_ID}`;
     
     return this.http.post<AuthResponse>(url, userData).pipe(
       map(response => {
@@ -44,7 +44,6 @@ export class AuthService {
         if (response.success && response.user) {
           // Update the current user state 
           this.currentUserSubject.next(response.user);
-          // Send user data to localStorage for session management
           this.setSessionData(response.user);
         }
         return response;
@@ -66,13 +65,13 @@ export class AuthService {
    * Login user
    */
   login(credentials: UserLogin): Observable<AuthResponse> {
-    const url = `${this.API_BASE_URL}/login-${this.STUDENT_ID}`;
+    const url = `${this.API_BASE_URL}/api/login-${this.STUDENT_ID}`;
     
     return this.http.post<AuthResponse>(url, credentials).pipe(
       map(response => {
-        if (response.success && response.user) {
+        if (response.success && response.user && response.userId) {
           this.currentUserSubject.next(response.user);
-          this.setSessionData(response.user);
+          this.setSessionData(response.user, response.userId);
         }
         return response;
       }),
@@ -90,7 +89,7 @@ export class AuthService {
    * Logout user
    */
   logout(): Observable<AuthResponse> {
-    const url = `${this.API_BASE_URL}/logout-${this.STUDENT_ID}`;
+    const url = `${this.API_BASE_URL}/api/logout-${this.STUDENT_ID}`;
     
     return this.http.post<AuthResponse>(url, {}).pipe(
       map(response => {
@@ -166,8 +165,14 @@ export class AuthService {
     const sessionData = localStorage.getItem('cloudkitchen_session');
     if (sessionData) {
       try {
-        const user = JSON.parse(sessionData);
-        this.currentUserSubject.next(user);
+        const parsedData = JSON.parse(sessionData);
+        // Handle both old format (just user) and new format (user + userId)
+        if (parsedData.user) {
+          this.currentUserSubject.next(parsedData.user);
+        } else {
+          // Old format - just user data
+          this.currentUserSubject.next(parsedData);
+        }
       } catch (error) {
         console.error('Error parsing session data:', error);
         this.clearSessionData();
@@ -178,8 +183,12 @@ export class AuthService {
   /**
    * Store session data in localStorage
    */
-  private setSessionData(user: User): void {
-    localStorage.setItem('cloudkitchen_session', JSON.stringify(user));
+  private setSessionData(user: User, userId?: string): void {
+    const sessionData = {
+      user: user,
+      userId: userId
+    };
+    localStorage.setItem('cloudkitchen_session', JSON.stringify(sessionData));
   }
 
   /**
@@ -187,5 +196,22 @@ export class AuthService {
    */
   private clearSessionData(): void {
     localStorage.removeItem('cloudkitchen_session');
+  }
+
+  /**
+   * Get current user ID
+   */
+  getCurrentUserId(): string | null {
+    const sessionData = localStorage.getItem('cloudkitchen_session');
+    if (sessionData) {
+      try {
+        const parsedData = JSON.parse(sessionData);
+        return parsedData.userId || null;
+      } catch (error) {
+        console.error('Error parsing session data:', error);
+        return null;
+      }
+    }
+    return null;
   }
 }

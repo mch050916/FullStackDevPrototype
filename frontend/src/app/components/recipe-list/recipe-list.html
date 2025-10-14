@@ -6,7 +6,6 @@
       <div class="row align-items-center">
         <div class="col-md-6">
           <h1 class="recipe-list-title">
-            <i class="fas fa-book-open me-2"></i>
             My Recipes
           </h1>
           <p class="recipe-list-subtitle">Manage your recipe collection</p>
@@ -14,10 +13,10 @@
         <div class="col-md-6 text-end">
           <div class="recipe-actions">
             <button class="btn btn-outline-primary me-2" (click)="refreshRecipes()" [disabled]="isLoading()">
-              <i class="fas fa-sync-alt me-1"></i>Refresh
+              Refresh
             </button>
             <button class="btn btn-primary" (click)="addRecipe()">
-              <i class="fas fa-plus me-1"></i>Add Recipe
+              Add Recipe
             </button>
           </div>
         </div>
@@ -30,7 +29,6 @@
     <!-- Error Message -->
     @if (errorMessage()) {
       <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="fas fa-exclamation-triangle me-2"></i>
         {{ errorMessage() }}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
       </div>
@@ -50,7 +48,6 @@
         <div class="col-md-3">
           <div class="card stats-card">
             <div class="card-body text-center">
-              <i class="fas fa-book stats-icon text-primary"></i>
               <h5 class="stats-number">{{ totalRecipes() }}</h5>
               <p class="stats-label">Total Recipes</p>
             </div>
@@ -59,7 +56,6 @@
         <div class="col-md-3">
           <div class="card stats-card">
             <div class="card-body text-center">
-              <i class="fas fa-filter stats-icon text-info"></i>
               <h5 class="stats-number">{{ filteredCount() }}</h5>
               <p class="stats-label">Filtered Results</p>
             </div>
@@ -68,8 +64,7 @@
         <div class="col-md-3">
           <div class="card stats-card">
             <div class="card-body text-center">
-              <i class="fas fa-utensils stats-icon text-success"></i>
-              <h5 class="stats-number">{{ filteredRecipes().filter(r => r.mealType === 'Dinner').length }}</h5>
+                      <h5 class="stats-number">{{ getDinnerRecipeCount() }}</h5>
               <p class="stats-label">Dinner Recipes</p>
             </div>
           </div>
@@ -77,8 +72,7 @@
         <div class="col-md-3">
           <div class="card stats-card">
             <div class="card-body text-center">
-              <i class="fas fa-star stats-icon text-warning"></i>
-              <h5 class="stats-number">{{ filteredRecipes().filter(r => r.difficulty === 'Easy').length }}</h5>
+                      <h5 class="stats-number">{{ getEasyRecipeCount() }}</h5>
               <p class="stats-label">Easy Recipes</p>
             </div>
           </div>
@@ -92,7 +86,7 @@
             <div class="col-md-4">
               <label for="searchInput" class="form-label">Search Recipes</label>
               <div class="input-group">
-                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <span class="input-group-text">Search</span>
                 <input 
                   type="text" 
                   id="searchInput"
@@ -154,10 +148,8 @@
                   (click)="toggleSortOrder()"
                   [title]="sortOrder() === 'asc' ? 'Sort Ascending' : 'Sort Descending'"
                 >
-                  <i class="fas" [class.fa-sort-amount-up]="sortOrder() === 'asc'" [class.fa-sort-amount-down]="sortOrder() === 'desc'"></i>
                 </button>
                 <button class="btn btn-outline-danger" (click)="clearFilters()">
-                  <i class="fas fa-times"></i>
                 </button>
               </div>
             </div>
@@ -169,7 +161,6 @@
       <div class="card">
         <div class="card-header">
           <h5 class="card-title mb-0">
-            <i class="fas fa-list me-2"></i>
             Recipe List
             @if (filteredCount() !== totalRecipes()) {
               <span class="badge bg-info ms-2">{{ filteredCount() }} of {{ totalRecipes() }}</span>
@@ -179,7 +170,6 @@
         <div class="card-body p-0">
           @if (filteredRecipes().length === 0) {
             <div class="text-center py-5">
-              <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
               <h5 class="text-muted">No recipes found</h5>
               <p class="text-muted">
                 @if (searchTerm() || selectedMealType() || selectedDifficulty()) {
@@ -190,7 +180,7 @@
               </p>
               @if (!searchTerm() && !selectedMealType() && !selectedDifficulty()) {
                 <button class="btn btn-primary" (click)="addRecipe()">
-                  <i class="fas fa-plus me-1"></i>Add Your First Recipe
+                  Add Your First Recipe
                 </button>
               }
             </div>
@@ -229,12 +219,12 @@
                       </td>
                       <td>
                         <span class="prep-time">
-                          <i class="fas fa-clock me-1"></i>{{ formatPrepTime(recipe.prepTime) }}
+                          {{ formatPrepTime(recipe.prepTime) }}
                         </span>
                       </td>
                       <td>
                         <span class="servings">
-                          <i class="fas fa-users me-1"></i>{{ recipe.servings }}
+                          {{ recipe.servings }}
                         </span>
                       </td>
                       <td>
@@ -247,21 +237,18 @@
                             (click)="viewRecipe(recipe.recipeId)"
                             title="View Recipe"
                           >
-                            <i class="fas fa-eye"></i>
                           </button>
                           <button 
                             class="btn btn-sm btn-outline-warning" 
                             (click)="editRecipe(recipe.recipeId)"
                             title="Edit Recipe"
                           >
-                            <i class="fas fa-edit"></i>
                           </button>
                           <button 
                             class="btn btn-sm btn-outline-danger" 
                             (click)="deleteRecipe(recipe)"
                             title="Delete Recipe"
                           >
-                            <i class="fas fa-trash"></i>
                           </button>
                         </div>
                       </td>
@@ -277,7 +264,7 @@
       <!-- Back to Dashboard -->
       <div class="text-center mt-4">
         <button class="btn btn-outline-secondary" (click)="goToDashboard()">
-          <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+          Back to Dashboard
         </button>
       </div>
     }

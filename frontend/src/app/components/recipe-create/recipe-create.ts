@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RecipeService } from '../../services/recipe.service';
+import { AuthService } from '../../services/auth.service';
 import { RecipeCreation, RecipeValidation, IngredientItem, InstructionItem } from '../../models/recipe';
 
 @Component({
@@ -29,6 +30,7 @@ export class RecipeCreateComponent {
   constructor(
     private formBuilder: FormBuilder,
     private recipeService: RecipeService,
+    private authService: AuthService,
     private router: Router
   ) {
     this.recipeForm = this.createForm();
@@ -38,9 +40,13 @@ export class RecipeCreateComponent {
    * Create the reactive form with all validators
    */
   private createForm(): FormGroup {
+    // Get current user's fullname for auto-filling chef field
+    const currentUser = this.authService.getCurrentUser();
+    const chefName = currentUser?.fullname || '';
+    
     return this.formBuilder.group({
       title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
-      chef: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(/^[a-zA-Z\s\-']+$/)]],
+      chef: [chefName, [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(/^[a-zA-Z\s\-']+$/)]],
       ingredients: this.formBuilder.array([
         this.createIngredientControl()
       ], [Validators.required, Validators.minLength(1), Validators.maxLength(20)]),

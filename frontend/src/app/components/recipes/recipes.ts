@@ -15,7 +15,7 @@ import { CommonModule } from '@angular/common';
         <div class="col-12">
           <div class="alert alert-info">
             <h4>Recipes Component</h4>
-            <p>This component will be implemented in Task 3: Recipe Management Components</p>
+            <p></p>
             <p>Student ID: 33413126</p>
           </div>
         </div>

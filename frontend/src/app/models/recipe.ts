@@ -68,6 +68,34 @@ export interface RecipeValidation {
   errors: string[];
 }
 
+// Validation constraints for ingredients and instructions
+export interface RecipeValidationConstraints {
+  ingredients: {
+    minCount: number; // 1
+    maxCount: number; // 20
+    minLength: number; // 3 characters per ingredient
+  };
+  instructions: {
+    minCount: number; // 1
+    maxCount: number; // 15
+    minLength: number; // 10 characters per instruction
+  };
+}
+
+// Default validation constraints
+export const RECIPE_VALIDATION_CONSTRAINTS: RecipeValidationConstraints = {
+  ingredients: {
+    minCount: 1,
+    maxCount: 20,
+    minLength: 3
+  },
+  instructions: {
+    minCount: 1,
+    maxCount: 15,
+    minLength: 10
+  }
+};
+
 // Interface for ingredients 
 export interface IngredientItem {
   id: string;
