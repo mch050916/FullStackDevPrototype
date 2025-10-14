@@ -23,7 +23,7 @@ import { InventoryEditComponent } from '../inventory-edit/inventory-edit';
 @Component({
   selector: 'app-inventory-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, InventoryEditComponent],
   templateUrl: './inventory-list.html',
   styleUrl: './inventory-list.css'
 })
@@ -54,8 +54,13 @@ export class InventoryListComponent implements OnInit {
   protected readonly currentPage = signal(1);
   protected readonly itemsPerPage = signal(10);
   
-  // Template reference for delete modal
+  // Template references for modals
   @ViewChild('deleteConfirmationTemplate', { static: true }) deleteConfirmationTemplate!: TemplateRef<any>;
+  @ViewChild('editModalTemplate', { static: true }) editModalTemplate!: TemplateRef<any>;
+  
+  // Current item being edited/deleted
+  protected currentEditItem: InventoryItem | null = null;
+  protected currentDeleteItem: InventoryItem | null = null;
   
   // Computed properties
   protected readonly totalPages = computed(() => {
@@ -227,15 +232,12 @@ export class InventoryListComponent implements OnInit {
    * Open edit modal
    */
   protected openEditModal(inventoryItem: InventoryItem): void {
-    const modalRef = this.modalService.open(InventoryEditComponent, {
+    this.currentEditItem = inventoryItem;
+    const modalRef = this.modalService.open(this.editModalTemplate, {
       size: 'lg',
       ariaLabelledBy: 'modal-basic-title'
     });
     
-    // Pass inventory data to the modal
-    modalRef.componentInstance.inventoryItem = inventoryItem;
-    
-    // Handle modal result
     modalRef.result.then((result) => {
       if (result === 'updated') {
         // If the inventory item was updated, refresh the list
@@ -243,7 +245,7 @@ export class InventoryListComponent implements OnInit {
         this.loadStats();
       }
     }).catch((error) => {
-      console.log('Edit modal error:', error);
+      console.log('Edit modal dismissed:', error);
     });
   }
   
@@ -251,16 +253,22 @@ export class InventoryListComponent implements OnInit {
    * Open delete confirmation modal
    */
   protected openDeleteModal(inventoryItem: InventoryItem): void {
+    this.currentDeleteItem = inventoryItem;
+    
     const modalRef = this.modalService.open(this.deleteConfirmationTemplate, {
-      ariaLabelledBy: 'modal-basic-title'
+      ariaLabelledBy: 'modal-basic-title',
+      backdrop: 'static',
+      keyboard: false
     });
     
     modalRef.result.then((result) => {
-      if (result === 'delete') {
-        this.deleteInventoryItem(inventoryItem);
+      if (result === 'delete' && this.currentDeleteItem) {
+        this.deleteInventoryItem(this.currentDeleteItem);
       }
+      this.currentDeleteItem = null;
     }).catch((error) => {
       console.log('Delete modal dismissed:', error);
+      this.currentDeleteItem = null;
     });
   }
   

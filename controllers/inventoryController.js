@@ -80,11 +80,14 @@ const validateInventoryData = (inventoryData) => {
 // Get all inventory items 
 const getInventory = async (req, res) => {
     try {
-        const inventoryItems = await InventoryItems.find({ userId: req.session.userId });
+        const inventoryItems = await InventoryItems.find({ userId: req.userId });
         res.json(inventoryItems);
     } catch (error) {
         console.error('Error getting inventory:', error);
-        res.redirect('/error-33413126');
+        res.status(500).json({ 
+            success: false, 
+            message: 'Error getting inventory items' 
+        });
     }
 };
 
@@ -92,16 +95,22 @@ const getInventory = async (req, res) => {
 const getInventoryById = async (req, res) => {
     try {
         const inventoryId = req.params.inventoryId;
-        const inventoryItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.session.userId });
+        const inventoryItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.userId });
         
         if (!inventoryItem) {
-            return res.redirect('/404-33413126');
+            return res.status(404).json({ 
+                success: false, 
+                message: 'Inventory item not found' 
+            });
         }
         
         res.json(inventoryItem);
     } catch (error) {
         console.error('Error getting inventory item by ID:', error);
-        res.redirect('/error-33413126');
+        res.status(500).json({ 
+            success: false, 
+            message: 'Error getting inventory item' 
+        });
     }
 };
 
@@ -111,7 +120,7 @@ const createInventoryItem = async (req, res) => {
         const inventoryData = req.body;
         
         // Add userId to inventory data
-        inventoryData.userId = req.session.userId;
+        inventoryData.userId = req.userId;
         
         const validationErrors = validateInventoryData(inventoryData);
         if (validationErrors.length > 0) {
@@ -151,14 +160,14 @@ const deleteInventoryItem = async (req, res) => {
         }
         
         // Check if inventory item exists and belongs to user before deletion
-        const existingInventoryItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.session.userId });
+        const existingInventoryItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.userId });
         if (!existingInventoryItem) {
             console.error(`Inventory item with ID ${inventoryId} not found`);
             return res.redirect('/404-33413126');
         }
         
         // Delete the inventory item
-        const deletedInventoryItem = await InventoryItems.findOneAndDelete({ inventoryId: inventoryId, userId: req.session.userId });
+        const deletedInventoryItem = await InventoryItems.findOneAndDelete({ inventoryId: inventoryId, userId: req.userId });
         
         if (!deletedInventoryItem) {
             console.error(`Failed to delete inventory item with ID ${inventoryId}`);
@@ -183,7 +192,7 @@ const showCreateForm = (req, res) => {
 // Show inventory listing page
 const showInventory = async (req, res) => {
     try {
-        const inventory = await InventoryItems.find({ userId: req.session.userId });
+        const inventory = await InventoryItems.find({ userId: req.userId });
         res.render('inventoryDisplay', { inventory: inventory });
     } catch (error) {
         console.error('Error showing inventory:', error);
@@ -205,7 +214,7 @@ const updateInventoryItem = async (req, res) => {
         }
 
         // Check if inventory item exists and belongs to user
-        const existingItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.session.userId });
+        const existingItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.userId });
         if (!existingItem) {
             console.error(`Inventory item with ID ${inventoryId} not found`);
             return res.redirect('/404-33413126');
@@ -236,7 +245,7 @@ const updateInventoryItem = async (req, res) => {
 
         // Update the inventory item
         const updatedItem = await InventoryItems.findOneAndUpdate(
-            { inventoryId: inventoryId, userId: req.session.userId },
+            { inventoryId: inventoryId, userId: req.userId },
             updateData,
             { new: true, runValidators: false } // Disable validators to avoid schema validation issues
         );
@@ -275,7 +284,7 @@ const showEditForm = async (req, res) => {
         }
 
         // Find the inventory item
-        const inventoryItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.session.userId });
+        const inventoryItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.userId });
         
         if (!inventoryItem) {
             return res.redirect('/404-33413126');

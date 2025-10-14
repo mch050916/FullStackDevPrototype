@@ -1,37 +1,26 @@
 <!-- Inventory Create Component Template -->
 <div class="inventory-create-container">
-  <!-- Header Section -->
-  <div class="inventory-create-header">
-    <div class="container">
-      <div class="row align-items-center">
-        <div class="col-md-8">
-          <h1 class="inventory-create-title">Add New Inventory Item</h1>
-          <p class="inventory-create-subtitle">Track your kitchen ingredients with expiration dates!</p>
-        </div>
-        <div class="col-md-4 text-end">
-          <div class="d-flex gap-2 justify-content-end">
-            <button 
-              class="btn btn-outline-light" 
-              (click)="goBack()"
-              title="Back to Inventory List"
-            >
-              Back
-            </button>
-            <button 
-              class="btn btn-outline-light" 
-              (click)="goToDashboard()"
-              title="Back to Dashboard"
-            >
-              Dashboard
-            </button>
-          </div>
+  <!-- Main Content -->
+  <div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+      <div class="col-md-8">
+        <h1 class="page-title">Add New Inventory Item</h1>
+      </div>
+      <div class="col-md-4 text-end">
+        <div class="page-actions">
+          <button 
+            class="btn btn-outline-secondary" 
+            (click)="goBack()"
+            title="Back to Inventory List"
+          >
+            Back
+          </button>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Form Section -->
-  <div class="container mt-4">
+    <!-- Form Section -->
     <div class="row justify-content-center">
       <div class="col-lg-8">
         <div class="card form-card">

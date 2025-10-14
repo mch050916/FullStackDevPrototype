@@ -1,0 +1,30 @@
+/**
+ * Main Layout Component Styles
+ */
+
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  padding-top: 0;
+}
+
+/* Ensure proper spacing between components */
+app-navigation {
+  display: block;
+}
+
+app-footer {
+  display: block;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767.98px) {
+  .main-content {
+    padding-top: 0;
+  }
+}

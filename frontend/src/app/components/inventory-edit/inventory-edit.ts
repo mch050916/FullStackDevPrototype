@@ -54,7 +54,17 @@ export class InventoryEditComponent implements OnInit {
   }
   
   ngOnInit(): void {
-    this.patchFormWithInventoryData();
+    // Wait for the inventoryItem to be set
+    if (this.inventoryItem) {
+      this.patchFormWithInventoryData();
+    } else {
+      // If inventoryItem is not set yet, wait a bit and try again
+      setTimeout(() => {
+        if (this.inventoryItem) {
+          this.patchFormWithInventoryData();
+        }
+      }, 100);
+    }
   }
   
   /**

@@ -3,7 +3,7 @@
  * Displays all recipes in a responsive data table with search, filter, and action capabilities
  */
 
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, ViewChild, TemplateRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -103,7 +103,11 @@ export class RecipeListComponent implements OnInit {
   // Injected services
   private modalService = inject(NgbModal);
   
-  deleteConfirmationTemplate: any;
+  // Template references
+  @ViewChild('deleteConfirmationTemplate', { static: true }) deleteConfirmationTemplate!: TemplateRef<any>;
+  
+  // Current recipe being deleted
+  protected currentDeleteRecipe: Recipe | null = null;
 
   constructor(
     private recipeService: RecipeService,
@@ -319,16 +323,22 @@ export class RecipeListComponent implements OnInit {
    * Open delete confirmation modal
    */
   protected openDeleteModal(recipe: Recipe): void {
+    this.currentDeleteRecipe = recipe;
+    
     const modalRef = this.modalService.open(this.deleteConfirmationTemplate, {
-      ariaLabelledBy: 'modal-basic-title'
+      ariaLabelledBy: 'modal-basic-title',
+      backdrop: 'static',
+      keyboard: false
     });
 
     modalRef.result.then((result) => {
-      if (result === 'delete') {
-        this.deleteRecipe(recipe);
+      if (result === 'delete' && this.currentDeleteRecipe) {
+        this.deleteRecipe(this.currentDeleteRecipe);
       }
+      this.currentDeleteRecipe = null;
     }).catch((error) => {
       console.log('Delete modal dismissed:', error);
+      this.currentDeleteRecipe = null;
     });
   }
 

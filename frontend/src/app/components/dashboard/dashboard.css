@@ -5,30 +5,18 @@
   background: white;
 }
 
-/* Header Styles */
-.dashboard-header {
-  background: lightblue;
-  color: white;
-  padding: 1.5rem 0;
-  box-shadow: 0 2px 10px rgba(0, 123, 255, 0.3);
-}
-
-.dashboard-title {
-  font-size: 1.8rem;
+/* Page Header Styles */
+.page-title {
+  font-size: 2rem;
   font-weight: 500;
   margin: 0;
-  color: white;
+  color: #495057;
 }
 
-.user-info {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.user-name {
-  font-weight: 500;
+.page-subtitle {
+  color: #6c757d;
   font-size: 1.1rem;
+  margin: 0.5rem 0 0;
 }
 
 /* Card Styles */

@@ -3,7 +3,7 @@
  * Handles editing existing recipes with form validation
  */
 
-import { Component, inject, signal, input, output } from '@angular/core';
+import { Component, inject, signal, output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RecipeService } from '../../services/recipe.service';
@@ -19,8 +19,8 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
   styleUrl: './recipe-edit.css'
 })
 export class RecipeEditComponent {
-  // Input properties
-  recipe = input.required<Recipe>();
+  // Input properties - using regular input for modal usage
+  recipe: Recipe | null = null;
   
   // Output events
   recipeUpdated = output<Recipe>();
@@ -43,7 +43,16 @@ export class RecipeEditComponent {
 
   ngOnInit() {
     // Populate form with existing recipe data
-    this.populateForm();
+    if (this.recipe) {
+      this.populateForm();
+    } else {
+      // If recipe is not set yet, wait a bit and try again
+      setTimeout(() => {
+        if (this.recipe) {
+          this.populateForm();
+        }
+      }, 100);
+    }
   }
 
   /**
@@ -70,7 +79,12 @@ export class RecipeEditComponent {
    * Populate form with existing recipe data
    */
   private populateForm(): void {
-    const recipe = this.recipe();
+    if (!this.recipe) {
+      console.error('No recipe data provided to edit component');
+      return;
+    }
+    
+    const recipe = this.recipe;
     
     this.recipeForm.patchValue({
       title: recipe.title,
@@ -184,7 +198,13 @@ export class RecipeEditComponent {
         servings: this.recipeForm.value.servings
       };
 
-      this.recipeService.updateRecipe(this.recipe().recipeId, recipeData).subscribe({
+      if (!this.recipe) {
+        this.errorMessage.set('No recipe data available for update');
+        this.isLoading.set(false);
+        return;
+      }
+      
+      this.recipeService.updateRecipe(this.recipe.recipeId, recipeData).subscribe({
         next: (response) => {
           this.isLoading.set(false);
           if (response.success && response.recipe) {

@@ -1,38 +1,28 @@
 <!-- Inventory List Component Template -->
 <div class="inventory-list-container">
-  <!-- Header Section -->
-  <div class="inventory-header">
-    <div class="container">
-      <div class="row align-items-center">
-        <div class="col-md-6">
-          <h1 class="inventory-title">Inventory Management</h1>
-          <p class="inventory-subtitle">Manage your kitchen inventory with expiration tracking!</p>
-        </div>
-        <div class="col-md-6 text-end">
-          <div class="d-flex gap-2 justify-content-end">
-            <button 
-              class="btn btn-outline-light" 
-              (click)="goToDashboard()"
-              title="Back to Dashboard"
-            >
-              Dashboard
-            </button>
-            <button 
-              class="btn btn-primary btn-lg" 
-              (click)="addInventory()"
-              title="Add New Inventory Item"
-            >
-              Add Inventory Item
-            </button>
-          </div>
+  <!-- Main Content -->
+  <div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <h1 class="page-title">Inventory Management</h1>
+        <p class="page-subtitle">Manage your kitchen inventory with expiration tracking!</p>
+      </div>
+      <div class="col-md-6 text-end">
+        <div class="page-actions">
+          <button 
+            class="btn btn-primary btn-lg" 
+            (click)="addInventory()"
+            title="Add New Inventory Item"
+          >
+            Add Inventory Item
+          </button>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Statistics Cards -->
-  <div class="container mt-4">
-    <div class="row" *ngIf="stats()">
+    <!-- Statistics Cards -->
+    <div class="row mb-4" *ngIf="stats()">
       <div class="col-md-3 mb-3">
         <div class="card stats-card">
           <div class="card-body text-center">
@@ -381,15 +371,33 @@
 <!-- Delete Confirmation Modal Template -->
 <ng-template #deleteConfirmationTemplate let-modal>
   <div class="modal-header">
-    <h4 class="modal-title">Confirm Delete</h4>
+    <h4 class="modal-title" id="modal-basic-title">Confirm Delete</h4>
     <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
   </div>
   <div class="modal-body">
-    <p>Are you sure you want to delete this inventory item?</p>
-    <p><small class="text-muted">This action cannot be undone.</small></p>
+    @if (currentDeleteItem) {
+      <p>Are you sure you want to delete the inventory item <strong>"{{ currentDeleteItem.ingredientName }}"</strong>?</p>
+      <p><small class="text-muted">This action cannot be undone.</small></p>
+    }
   </div>
   <div class="modal-footer">
     <button type="button" class="btn btn-danger" (click)="modal.close('delete')">Delete</button>
     <button type="button" class="btn btn-secondary" (click)="modal.close('cancel')">Cancel</button>
+  </div>
+</ng-template>
+
+<!-- Edit Modal Template -->
+<ng-template #editModalTemplate let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">Edit Inventory Item</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+  </div>
+  <div class="modal-body">
+    @if (currentEditItem) {
+      <app-inventory-edit 
+        [inventoryItem]="currentEditItem"
+        (inventoryUpdated)="modal.close('updated')">
+      </app-inventory-edit>
+    }
   </div>
 </ng-template>

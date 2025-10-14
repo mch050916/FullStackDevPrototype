@@ -1,31 +1,21 @@
 <!-- Recipe Creation Component Template -->
 <div class="recipe-create-container">
-  <!-- Header Section -->
-  <div class="recipe-create-header">
-    <div class="container-fluid">
-      <div class="row align-items-center">
-        <div class="col-md-8">
-          <h1 class="recipe-create-title">
-            Create New Recipe
-          </h1>
-          <p class="recipe-create-subtitle">Add a new recipe to your collection!</p>
-        </div>
-        <div class="col-md-4 text-end">
-          <div class="recipe-actions">
-            <button class="btn btn-outline-light me-2" (click)="goBack()">
-              Back
-            </button>
-            <button class="btn btn-outline-light" (click)="goToDashboard()">
-              Dashboard
-            </button>
-          </div>
+  <!-- Main Content -->
+  <div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+      <div class="col-md-8">
+        <h1 class="page-title">Create New Recipe</h1>
+        <p class="page-subtitle">Add a new recipe to your collection!</p>
+      </div>
+      <div class="col-md-4 text-end">
+        <div class="page-actions">
+          <button class="btn btn-outline-secondary me-2" (click)="goBack()">
+            Back
+          </button>
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- Main Content -->
-  <div class="container-fluid mt-4">
     <!-- Error Message -->
     @if (errorMessage()) {
       <div class="alert alert-danger alert-dismissible fade show" role="alert">

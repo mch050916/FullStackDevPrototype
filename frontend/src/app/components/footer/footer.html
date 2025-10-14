@@ -1,0 +1,43 @@
+<!-- Footer Component -->
+<footer class="app-footer">
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Application Info -->
+      <div class="col-md-4 mb-3">
+        <h6 class="footer-title">CloudKitchen Pro</h6>
+        <p class="footer-description">
+          Professional recipe and inventory management system for culinary professionals.
+        </p>
+      </div>
+      
+      <!-- Quick Links -->
+      <div class="col-md-4 mb-3">
+        <h6 class="footer-title">Quick Links</h6>
+        <ul class="footer-links">
+          <li>
+            <a (click)="router.navigate(['/dashboard'])" style="cursor: pointer;">Dashboard</a>
+          </li>
+          <li>
+            <a (click)="router.navigate(['/recipes'])" style="cursor: pointer;">My Recipes</a>
+          </li>
+          <li>
+            <a (click)="router.navigate(['/inventory'])" style="cursor: pointer;">Inventory</a>
+          </li>
+        </ul>
+      </div>
+      
+      <!-- Contact Info -->
+      <div class="col-md-4 mb-3">
+        <h6 class="footer-title">Contact</h6>
+        <div class="footer-contact">
+          <p class="mb-1">
+            <strong>Student ID:</strong> 33413126
+          </p>
+          <p class="mb-1">
+            <strong>Name:</strong> Cheuk Hin Chester Man
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -64,11 +64,14 @@ const validateRecipeData = (recipeData) => {
 // Get all recipes for a user
 const getRecipes = async (req, res) => {
     try {
-        const recipes = await Recipe.find({ userId: req.session.userId });
+        const recipes = await Recipe.find({ userId: req.userId });
         res.json(recipes);
     } catch (error) {
         console.error('Error getting recipes:', error);
-        res.redirect('/error-33413126');
+        res.status(500).json({ 
+            success: false, 
+            message: 'Error getting recipes' 
+        });
     }
 };
 
@@ -76,16 +79,22 @@ const getRecipes = async (req, res) => {
 const getRecipeById = async (req, res) => {
     try {
         const recipeId = req.params.recipeId;
-        const recipe = await Recipe.findOne({ recipeId: recipeId, userId: req.session.userId });
+        const recipe = await Recipe.findOne({ recipeId: recipeId, userId: req.userId });
         
         if (!recipe) {
-            return res.redirect('/404-33413126');
+            return res.status(404).json({ 
+                success: false, 
+                message: 'Recipe not found' 
+            });
         }
         
         res.json(recipe);
     } catch (error) {
         console.error('Error getting recipe by ID:', error);
-        res.redirect('/error-33413126');
+        res.status(500).json({ 
+            success: false, 
+            message: 'Error getting recipe' 
+        });
     }
 };
 
@@ -95,11 +104,11 @@ const createRecipe = async (req, res) => {
         const recipeData = req.body;
         
         // Add userId to recipe data
-        recipeData.userId = req.session.userId;
+        recipeData.userId = req.userId;
         
         // Check for duplicate recipe title per user
         const existingRecipe = await Recipe.findOne({ 
-            userId: req.session.userId, 
+            userId: req.userId, 
             title: recipeData.title 
         });
         
@@ -174,7 +183,7 @@ const updateRecipe = async (req, res) => {
         }
 
         // Check if recipe exists and belongs to user
-        const existingRecipe = await Recipe.findOne({ recipeId: recipeId, userId: req.session.userId });
+        const existingRecipe = await Recipe.findOne({ recipeId: recipeId, userId: req.userId });
         if (!existingRecipe) {
             return res.redirect('/404-33413126');
         }
@@ -182,7 +191,7 @@ const updateRecipe = async (req, res) => {
         // Check for duplicate recipe title per user (excluding current recipe)
         if (updateData.title && updateData.title !== existingRecipe.title) {
             const duplicateRecipe = await Recipe.findOne({
-                userId: req.session.userId,
+                userId: req.userId,
                 title: updateData.title,
                 recipeId: { $ne: recipeId }
             });
@@ -208,7 +217,7 @@ const updateRecipe = async (req, res) => {
 
         // Update the recipe
         const updatedRecipe = await Recipe.findOneAndUpdate(
-            { recipeId: recipeId, userId: req.session.userId },
+            { recipeId: recipeId, userId: req.userId },
             updateData,
             { new: true, runValidators: true }
         );
@@ -245,7 +254,7 @@ const showEditForm = async (req, res) => {
         }
 
         // Find the recipe
-        const recipe = await Recipe.findOne({ recipeId: recipeId, userId: req.session.userId });
+        const recipe = await Recipe.findOne({ recipeId: recipeId, userId: req.userId });
         
         if (!recipe) {
             return res.redirect('/404-33413126');
@@ -282,14 +291,14 @@ const deleteRecipe = async (req, res) => {
         }
         
         // Check if recipe exists and belongs to user before deletion
-        const existingRecipe = await Recipe.findOne({ recipeId: recipeId, userId: req.session.userId });
+        const existingRecipe = await Recipe.findOne({ recipeId: recipeId, userId: req.userId });
         if (!existingRecipe) {
             console.error(`Recipe with ID ${recipeId} not found`);
             return res.redirect('/404-33413126');
         }
         
         // Delete the recipe
-        const deletedRecipe = await Recipe.findOneAndDelete({ recipeId: recipeId, userId: req.session.userId });
+        const deletedRecipe = await Recipe.findOneAndDelete({ recipeId: recipeId, userId: req.userId });
         
         if (!deletedRecipe) {
             console.error(`Failed to delete recipe with ID ${recipeId}`);
@@ -318,7 +327,7 @@ const showCreateForm = (req, res) => {
 // Show recipe listing page
 const showRecipes = async (req, res) => {
     try {
-        const recipes = await Recipe.find({ userId: req.session.userId });
+        const recipes = await Recipe.find({ userId: req.userId });
         res.render('recipeDisplay', { recipes: recipes });
     } catch (error) {
         console.error('Error showing recipes:', error);
@@ -347,7 +356,7 @@ const showSuggestedRecipes = async (req, res) => {
         const inventory = await InventoryItems.find({});
         
         // Get chef's recipes
-        const recipes = await Recipe.find({ userId: req.session.userId });
+        const recipes = await Recipe.find({ userId: req.userId });
         
         // Create suggestions based on available ingredients
         const suggestions = recipes.map(recipe => {

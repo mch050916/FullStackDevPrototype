@@ -5,7 +5,6 @@
   resize: none;
 }
 
-/* Fix button hover text visibility */
 .btn-outline-danger:hover {
   color: #fff !important;
   background-color: #dc3545 !important;

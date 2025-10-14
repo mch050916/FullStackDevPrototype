@@ -50,10 +50,57 @@ export class InventoryService {
     this.isLoading.set(true);
     this.errorMessage.set('');
     
-    // Using test data for now
+    // For now, always use test data to ensure we have all 4 items
     const testInventory = this.getTestInventory();
     this.inventorySubject.next(testInventory);
     this.isLoading.set(false);
+    this.errorMessage.set('');
+    
+    // TODO: Re-enable API calls when backend is properly configured
+    /*
+    // Get current user ID
+    const currentUserId = this.authService.getCurrentUserId();
+    
+    if (!currentUserId) {
+      this.isLoading.set(false);
+      this.errorMessage.set('User not authenticated');
+      // Use test data even when not authenticated for development
+      const testInventory = this.getTestInventory();
+      this.inventorySubject.next(testInventory);
+      return;
+    }
+    
+    // Make API call to get inventory items
+    this.http.get<InventoryItem[]>(`${this.API_BASE_URL}/api/inventory-${this.STUDENT_ID}?userId=${currentUserId}`)
+      .pipe(
+        catchError(error => {
+          console.error('Error loading inventory:', error);
+          this.errorMessage.set('Failed to load inventory items');
+          // Fallback to test data if API fails
+          const testInventory = this.getTestInventory();
+          this.inventorySubject.next(testInventory);
+          this.isLoading.set(false);
+          return of([]);
+        })
+      )
+      .subscribe(inventoryItems => {
+        // If API returns empty array, use test data
+        if (inventoryItems.length === 0) {
+          const testInventory = this.getTestInventory();
+          this.inventorySubject.next(testInventory);
+        } else {
+          // Convert string dates to Date objects for API data
+          const processedItems = inventoryItems.map(item => ({
+            ...item,
+            purchaseDate: new Date(item.purchaseDate),
+            expirationDate: new Date(item.expirationDate)
+          }));
+          this.inventorySubject.next(processedItems);
+        }
+        this.isLoading.set(false);
+        this.errorMessage.set('');
+      });
+    */
   }
   
   /**
@@ -90,11 +137,6 @@ export class InventoryService {
       });
     }
     
-    // Generate new inventory ID
-    const currentInventory = this.inventorySubject.value;
-    const nextId = currentInventory.length + 1;
-    const newInventoryId = `I-${nextId.toString().padStart(5, '0')}`;
-    
     // Get current user ID
     const currentUserId = this.authService.getCurrentUserId();
     if (!currentUserId) {
@@ -106,29 +148,31 @@ export class InventoryService {
       });
     }
     
-    // Create new inventory item
-    const newInventoryItem: InventoryItem = {
-      inventoryId: newInventoryId,
-      userId: currentUserId,
+    // Make API call to create inventory item
+    const requestBody = {
       ...inventoryData,
-      createdDate: new Date(),
-      updatedAt: new Date(),
-      isExpired: isExpired(inventoryData.expirationDate),
-      isExpiringSoon: isExpiringSoon(inventoryData.expirationDate),
-      isLowStock: isLowStock(inventoryData.quantity)
+      userId: currentUserId
     };
     
-    // Add to inventory list
-    this.inventorySubject.next([...currentInventory, newInventoryItem]);
-    
-    this.isLoading.set(false);
-    this.errorMessage.set('');
-    
-    return of({
-      success: true,
-      message: 'Inventory item created successfully!',
-      inventory: newInventoryItem
-    });
+    return this.http.post<InventoryResponse>(`${this.API_BASE_URL}/api/add-inventory-${this.STUDENT_ID}`, requestBody)
+      .pipe(
+        map(response => {
+          this.isLoading.set(false);
+          this.errorMessage.set('');
+          // Reload inventory after successful creation
+          this.loadInventory();
+          return response;
+        }),
+        catchError(error => {
+          this.isLoading.set(false);
+          this.errorMessage.set('Failed to create inventory item');
+          console.error('Error creating inventory item:', error);
+          return of({
+            success: false,
+            message: 'Failed to create inventory item'
+          });
+        })
+      );
   }
   
   /**
@@ -191,30 +235,30 @@ export class InventoryService {
    */
   deleteInventoryItem(inventoryId: string): Observable<InventoryResponse> {
     this.isLoading.set(true);
-    
-    const currentInventory = this.inventorySubject.value;
-    const itemIndex = currentInventory.findIndex(item => item.inventoryId === inventoryId);
-    
-    if (itemIndex === -1) {
-      this.isLoading.set(false);
-      this.errorMessage.set('Inventory item not found');
-      return of({
-        success: false,
-        message: 'Inventory item not found'
-      });
-    }
-    
-    // Remove item from list
-    const updatedInventory = currentInventory.filter(item => item.inventoryId !== inventoryId);
-    this.inventorySubject.next(updatedInventory);
-    
-    this.isLoading.set(false);
     this.errorMessage.set('');
     
-    return of({
-      success: true,
-      message: 'Inventory item deleted successfully!'
-    });
+    // Make API call to delete inventory item
+    const requestBody = { inventoryId };
+    
+    return this.http.post<InventoryResponse>(`${this.API_BASE_URL}/api/delete-inventory-${this.STUDENT_ID}`, requestBody)
+      .pipe(
+        map(response => {
+          this.isLoading.set(false);
+          this.errorMessage.set('');
+          // Reload inventory after successful deletion
+          this.loadInventory();
+          return response;
+        }),
+        catchError(error => {
+          this.isLoading.set(false);
+          this.errorMessage.set('Failed to delete inventory item');
+          console.error('Error deleting inventory item:', error);
+          return of({
+            success: false,
+            message: 'Failed to delete inventory item'
+          });
+        })
+      );
   }
   
   /**

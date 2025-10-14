@@ -6,6 +6,8 @@ import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, catchError, map, of, timer, switchMap } from 'rxjs';
 import { AuthService } from './auth.service';
+import { InventoryService } from './inventory.service';
+import { RecipeService } from './recipe.service';
 
 export interface DashboardStats {
   totalUsers: number;
@@ -45,7 +47,9 @@ export class DashboardService {
 
   constructor(
     private http: HttpClient,
-    private authService: AuthService
+    private authService: AuthService,
+    private inventoryService: InventoryService,
+    private recipeService: RecipeService
   ) {
     // Set up real-time updates 
     this.setupRealTimeUpdates();
@@ -55,29 +59,37 @@ export class DashboardService {
    * Fetch dashboard data from backend
    */
   fetchDashboardData(): Observable<DashboardData> {
-    // For now, return test data directly from sampleData
-    const testData: DashboardData = {
-      user: {
-        userId: 'Cheuk Hin Chester Man-33413126',
-        email: 'chef@gmail.com',
-        fullname: 'Cheuk Hin Chester Man',
-        role: 'chef'
-      },
-      userRole: 'chef',
-      stats: {
-        totalUsers: 1,
-        totalRecipes: 5,
-        totalInventory: 10,
-        userRecipes: 5
-      }
-    };
+    // Combine both observables to get real-time counts
+    return this.inventoryService.getInventory().pipe(
+      switchMap(inventory => {
+        return this.recipeService.getRecipes().pipe(
+          map(recipes => {
+            const dashboardData: DashboardData = {
+              user: {
+                userId: 'Cheuk Hin Chester Man-33413126',
+                email: 'chef@gmail.com',
+                fullname: 'Cheuk Hin Chester Man',
+                role: 'chef'
+              },
+              userRole: 'chef',
+              stats: {
+                totalUsers: 1,
+                totalRecipes: recipes.length,
+                totalInventory: inventory.length,
+                userRecipes: recipes.length // For now, all recipes belong to current user
+              }
+            };
 
-    // Update the dashboard with test data
-    this.dashboardDataSubject.next(testData);
-    this.isLoading.set(false);
-    this.errorMessage.set('');
-    
-    return of(testData);
+            // Update the dashboard with real data
+            this.dashboardDataSubject.next(dashboardData);
+            this.isLoading.set(false);
+            this.errorMessage.set('');
+            
+            return dashboardData;
+          })
+        );
+      })
+    );
   }
 
   /**

@@ -8,24 +8,25 @@
   padding-bottom: 2rem;
 }
 
-/* Header Styles */
-.inventory-header {
-  background: lightblue;
-  color: white;
-  padding: 2rem 0;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+/* Page Header Styles */
+.page-title {
+  font-size: 2rem;
+  font-weight: 500;
+  margin: 0;
+  color: #495057;
 }
 
-.inventory-title {
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
-}
-
-.inventory-subtitle {
+.page-subtitle {
+  color: #6c757d;
   font-size: 1.1rem;
-  opacity: 0.9;
-  margin-bottom: 0;
+  margin: 0.5rem 0 0;
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 /* Statistics Cards */

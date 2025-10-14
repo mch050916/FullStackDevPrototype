@@ -42,4 +42,7 @@ router.get('/api/inventory-33413126/:inventoryId', requireAuth, inventoryControl
 // POST /api/delete-inventory-33413126 - Delete inventory item via API
 router.post('/api/delete-inventory-33413126', requireAuth, inventoryController.deleteInventoryItem);
 
+// POST /api/update-inventory-33413126/:inventoryId - Update inventory item via API
+router.post('/api/update-inventory-33413126/:inventoryId', requireAuth, inventoryController.updateInventoryItem);
+
 module.exports = router;
