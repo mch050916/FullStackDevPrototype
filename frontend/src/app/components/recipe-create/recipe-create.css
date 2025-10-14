@@ -9,13 +9,13 @@
 
 .recipe-create-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: white;
   padding-bottom: 2rem;
 }
 
 /* Header Styles */
 .recipe-create-header {
-  background: blue;
+  background: lightblue;
   color: white;
   padding: 2rem 0;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -60,7 +60,7 @@
 }
 
 .form-card .card-header {
-  background: lightgray;
+  background: #f8f9fa;
   border-bottom: 2px solid #dee2e6;
   border-radius: 15px 15px 0 0 !important;
   padding: 1.25rem 1.5rem;
@@ -79,7 +79,7 @@
 /* Form Controls */
 .form-label {
   font-weight: 600;
-  color: #2c3e50;
+  color: black;
   margin-bottom: 0.5rem;
 }
 

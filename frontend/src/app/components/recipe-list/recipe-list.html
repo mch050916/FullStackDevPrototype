@@ -12,8 +12,8 @@
         </div>
         <div class="col-md-6 text-end">
           <div class="recipe-actions">
-            <button class="btn btn-outline-primary me-2" (click)="refreshRecipes()" [disabled]="isLoading()">
-              Refresh
+            <button class="btn btn-outline-primary me-2" (click)="goToDashboard()">
+              Dashboard
             </button>
             <button class="btn btn-primary" (click)="addRecipe()">
               Add Recipe
@@ -148,8 +148,10 @@
                   (click)="toggleSortOrder()"
                   [title]="sortOrder() === 'asc' ? 'Sort Ascending' : 'Sort Descending'"
                 >
+                  {{ sortOrder() === 'asc' ? 'Asc' : 'Desc' }}
                 </button>
                 <button class="btn btn-outline-danger" (click)="clearFilters()">
+                  Clear
                 </button>
               </div>
             </div>
@@ -264,12 +266,6 @@
         </div>
       </div>
 
-      <!-- Back to Dashboard -->
-      <div class="text-center mt-4">
-        <button class="btn btn-outline-secondary" (click)="goToDashboard()">
-          Back to Dashboard
-        </button>
-      </div>
     }
   </div>
 </div>

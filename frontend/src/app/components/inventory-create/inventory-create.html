@@ -1,0 +1,280 @@
+<!-- Inventory Create Component Template -->
+<div class="inventory-create-container">
+  <!-- Header Section -->
+  <div class="inventory-create-header">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h1 class="inventory-create-title">Add New Inventory Item</h1>
+          <p class="inventory-create-subtitle">Track your kitchen ingredients with expiration dates!</p>
+        </div>
+        <div class="col-md-4 text-end">
+          <div class="d-flex gap-2 justify-content-end">
+            <button 
+              class="btn btn-outline-light" 
+              (click)="goBack()"
+              title="Back to Inventory List"
+            >
+              Back
+            </button>
+            <button 
+              class="btn btn-outline-light" 
+              (click)="goToDashboard()"
+              title="Back to Dashboard"
+            >
+              Dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Section -->
+  <div class="container mt-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card form-card">
+          <div class="card-body">
+            <!-- Success Message -->
+            <div *ngIf="successMessage()" class="alert alert-success" role="alert">
+              {{ successMessage() }}
+              <div class="mt-2">
+                <small>Redirecting to inventory list...</small>
+              </div>
+            </div>
+            
+            <!-- Error Message -->
+            <div *ngIf="errorMessage()" class="alert alert-danger" role="alert">
+              {{ errorMessage() }}
+            </div>
+            
+            <!-- Form Errors -->
+            <div *ngIf="getFormErrors().length > 0" class="alert alert-warning" role="alert">
+              <ul class="mb-0">
+                <li *ngFor="let error of getFormErrors()">{{ error }}</li>
+              </ul>
+            </div>
+            
+            <form [formGroup]="inventoryForm" (ngSubmit)="onSubmit()">
+              <!-- Basic Information -->
+              <div class="row mb-4">
+                <div class="col-12">
+                  <h5 class="form-section-title">Basic Information</h5>
+                </div>
+              </div>
+              
+              <div class="row g-3">
+                <!-- Ingredient Name -->
+                <div class="col-md-6">
+                  <label for="ingredientName" class="form-label">Ingredient Name *</label>
+                  <input 
+                    type="text" 
+                    id="ingredientName"
+                    class="form-control" 
+                    [class.is-invalid]="getFieldError('ingredientName')"
+                    formControlName="ingredientName"
+                    placeholder="Enter ingredient name"
+                    maxlength="50"
+                  >
+                  @if (getFieldError('ingredientName')) {
+                    <div class="invalid-feedback">{{ getFieldError('ingredientName') }}</div>
+                  }
+                  <div class="form-text">
+                    {{ constraints.ingredientName.minLength }}-{{ constraints.ingredientName.maxLength }} characters, letters, spaces, and hyphens only
+                  </div>
+                </div>
+                
+                <!-- Category -->
+                <div class="col-md-6">
+                  <label for="category" class="form-label">Category *</label>
+                  <select 
+                    id="category"
+                    class="form-select" 
+                    [class.is-invalid]="getFieldError('category')"
+                    formControlName="category"
+                  >
+                    <option value="">Select a category</option>
+                    <option *ngFor="let category of categories" [value]="category">
+                      {{ category }}
+                    </option>
+                  </select>
+                  @if (getFieldError('category')) {
+                    <div class="invalid-feedback">{{ getFieldError('category') }}</div>
+                  }
+                </div>
+              </div>
+              
+              <!-- Quantity and Unit -->
+              <div class="row g-3 mt-3">
+                <div class="col-md-4">
+                  <label for="quantity" class="form-label">Quantity *</label>
+                  <input 
+                    type="number" 
+                    id="quantity"
+                    class="form-control" 
+                    [class.is-invalid]="getFieldError('quantity')"
+                    formControlName="quantity"
+                    placeholder="0.00"
+                    step="0.01"
+                    min="{{ constraints.quantity.min }}"
+                    max="{{ constraints.quantity.max }}"
+                  >
+                  @if (getFieldError('quantity')) {
+                    <div class="invalid-feedback">{{ getFieldError('quantity') }}</div>
+                  }
+                </div>
+                
+                <div class="col-md-4">
+                  <label for="unit" class="form-label">Unit *</label>
+                  <select 
+                    id="unit"
+                    class="form-select" 
+                    [class.is-invalid]="getFieldError('unit')"
+                    formControlName="unit"
+                  >
+                    <option *ngFor="let unit of units" [value]="unit">
+                      {{ unit }}
+                    </option>
+                  </select>
+                  @if (getFieldError('unit')) {
+                    <div class="invalid-feedback">{{ getFieldError('unit') }}</div>
+                  }
+                </div>
+                
+                <div class="col-md-4">
+                  <label for="location" class="form-label">Storage Location *</label>
+                  <select 
+                    id="location"
+                    class="form-select" 
+                    [class.is-invalid]="getFieldError('location')"
+                    formControlName="location"
+                  >
+                    <option value="">Select storage location</option>
+                    <option *ngFor="let location of locations" [value]="location">
+                      {{ location }}
+                    </option>
+                  </select>
+                  @if (getFieldError('location')) {
+                    <div class="invalid-feedback">{{ getFieldError('location') }}</div>
+                  }
+                </div>
+              </div>
+              
+              <!-- Dates Section -->
+              <div class="row mb-4 mt-4">
+                <div class="col-12">
+                  <h5 class="form-section-title">Purchase & Expiration Dates</h5>
+                </div>
+              </div>
+              
+              <div class="row g-3">
+                <!-- Purchase Date -->
+                <div class="col-md-6">
+                  <label for="purchaseDate" class="form-label">Purchase Date *</label>
+                  <input 
+                    type="date" 
+                    id="purchaseDate"
+                    class="form-control" 
+                    [class.is-invalid]="getFieldError('purchaseDate')"
+                    formControlName="purchaseDate"
+                    [max]="getMinPurchaseDate()"
+                    (change)="onPurchaseDateChange()"
+                  >
+                  @if (getFieldError('purchaseDate')) {
+                    <div class="invalid-feedback">{{ getFieldError('purchaseDate') }}</div>
+                  }
+                  <div class="form-text">
+                    Cannot be in the future
+                  </div>
+                </div>
+                
+                <!-- Expiration Date -->
+                <div class="col-md-6">
+                  <label for="expirationDate" class="form-label">Expiration Date *</label>
+                  <input 
+                    type="date" 
+                    id="expirationDate"
+                    class="form-control" 
+                    [class.is-invalid]="getFieldError('expirationDate')"
+                    formControlName="expirationDate"
+                    [min]="getMinExpirationDate()"
+                  >
+                  @if (getFieldError('expirationDate')) {
+                    <div class="invalid-feedback">{{ getFieldError('expirationDate') }}</div>
+                  }
+                  <div class="form-text">
+                    Must be after purchase date
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Cost Section -->
+              <div class="row mb-4 mt-4">
+                <div class="col-12">
+                  <h5 class="form-section-title">Cost Information</h5>
+                </div>
+              </div>
+              
+              <div class="row g-3">
+                <!-- Cost -->
+                <div class="col-md-6">
+                  <label for="cost" class="form-label">Cost *</label>
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input 
+                      type="number" 
+                      id="cost"
+                      class="form-control" 
+                      [class.is-invalid]="getFieldError('cost')"
+                      formControlName="cost"
+                      placeholder="0.00"
+                      step="0.01"
+                      min="{{ constraints.cost.min }}"
+                      max="{{ constraints.cost.max }}"
+                    >
+                    @if (getFieldError('cost')) {
+                      <div class="invalid-feedback">{{ getFieldError('cost') }}</div>
+                    }
+                  </div>
+                  <div class="form-text">
+                    Between {{ formatCurrency(constraints.cost.min) }} and {{ formatCurrency(constraints.cost.max) }}
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Form Actions -->
+              <div class="row mt-5">
+                <div class="col-12">
+                  <div class="d-flex gap-3 justify-content-end">
+                    <button 
+                      type="button" 
+                      class="btn btn-outline-secondary" 
+                      (click)="resetForm()"
+                      [disabled]="isLoading()"
+                    >
+                      Reset Form
+                    </button>
+                    
+                    <button 
+                      type="submit" 
+                      class="btn btn-primary btn-lg" 
+                      [disabled]="isLoading() || inventoryForm.invalid"
+                    >
+                      @if (isLoading()) {
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        Creating...
+                      } @else {
+                        Create Inventory Item
+                      }
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

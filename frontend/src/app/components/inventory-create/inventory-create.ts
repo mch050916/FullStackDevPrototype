@@ -1,0 +1,327 @@
+/**
+ * Inventory Create Component
+ */
+
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { 
+  InventoryCreation, 
+  InventoryUnit, 
+  InventoryCategory, 
+  InventoryLocation,
+  INVENTORY_VALIDATION_CONSTRAINTS,
+  getInventoryUnits,
+  getInventoryCategories,
+  getInventoryLocations
+} from '../../models/inventory';
+import { InventoryService } from '../../services/inventory.service';
+
+@Component({
+  selector: 'app-inventory-create',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './inventory-create.html',
+  styleUrl: './inventory-create.css'
+})
+export class InventoryCreateComponent implements OnInit {
+  // Injected services
+  private router = inject(Router);
+  private formBuilder = inject(FormBuilder);
+  private inventoryService = inject(InventoryService);
+  
+  // Component state
+  protected readonly inventoryForm: FormGroup;
+  protected readonly isLoading = signal(false);
+  protected readonly errorMessage = signal('');
+  protected readonly successMessage = signal('');
+  
+  // Form options
+  protected readonly units = getInventoryUnits();
+  protected readonly categories = getInventoryCategories();
+  protected readonly locations = getInventoryLocations();
+  
+  // Validation constraints
+  protected readonly constraints = INVENTORY_VALIDATION_CONSTRAINTS;
+  
+  constructor() {
+    this.inventoryForm = this.createForm();
+  }
+  
+  ngOnInit(): void {
+    // Set default values
+    this.setDefaultValues();
+  }
+  
+  /**
+   * Create the reactive form with validation
+   */
+  private createForm(): FormGroup {
+    const today = new Date();
+    const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+    
+    return this.formBuilder.group({
+      ingredientName: ['', [
+        Validators.required,
+        Validators.minLength(this.constraints.ingredientName.minLength),
+        Validators.maxLength(this.constraints.ingredientName.maxLength),
+        Validators.pattern(this.constraints.ingredientName.pattern)
+      ]],
+      quantity: [1, [
+        Validators.required,
+        Validators.min(this.constraints.quantity.min),
+        Validators.max(this.constraints.quantity.max)
+      ]],
+      unit: ['pieces', [Validators.required]],
+      category: ['', [Validators.required]],
+      purchaseDate: [today.toISOString().split('T')[0], [Validators.required]],
+      expirationDate: [nextWeek.toISOString().split('T')[0], [Validators.required]],
+      location: ['', [Validators.required]],
+      cost: [0.01, [
+        Validators.required,
+        Validators.min(this.constraints.cost.min),
+        Validators.max(this.constraints.cost.max)
+      ]]
+    }, {
+      validators: [this.dateValidator.bind(this)]
+    });
+  }
+  
+  /**
+   * Set default values for the form
+   */
+  private setDefaultValues(): void {
+    // Set default to first available
+    if (this.categories.length > 0) {
+      this.inventoryForm.patchValue({
+        category: this.categories[0]
+      });
+    }
+    
+    // Set default to first available
+    if (this.locations.length > 0) {
+      this.inventoryForm.patchValue({
+        location: this.locations[0]
+      });
+    }
+  }
+  
+  /**
+   * Validator for dates 
+   */
+  private dateValidator(form: FormGroup): { [key: string]: any } | null {
+    const purchaseDate = form.get('purchaseDate')?.value;
+    const expirationDate = form.get('expirationDate')?.value;
+    
+    if (purchaseDate && expirationDate) {
+      const purchase = new Date(purchaseDate);
+      const expiration = new Date(expirationDate);
+      const today = new Date();
+      
+      // Check if purchase date is not in the future
+      if (purchase > today) {
+        return { futurePurchaseDate: true };
+      }
+      
+      // Check if expiration date is after purchase date
+      if (expiration <= purchase) {
+        return { invalidDateRange: true };
+      }
+    }
+    
+    return null;
+  }
+  
+  /**
+   * Get field error message
+   */
+  protected getFieldError(fieldName: string): string {
+    const field = this.inventoryForm.get(fieldName);
+    if (!field || !field.errors || !field.touched) {
+      return '';
+    }
+    
+    const errors = field.errors;
+    
+    if (errors['required']) {
+      return `${this.getFieldLabel(fieldName)} is required`;
+    }
+    
+    if (errors['minlength']) {
+      return `${this.getFieldLabel(fieldName)} must be at least ${errors['minlength'].requiredLength} characters`;
+    }
+    
+    if (errors['maxlength']) {
+      return `${this.getFieldLabel(fieldName)} must be no more than ${errors['maxlength'].requiredLength} characters`;
+    }
+    
+    if (errors['min']) {
+      return `${this.getFieldLabel(fieldName)} must be at least ${errors['min'].min}`;
+    }
+    
+    if (errors['max']) {
+      return `${this.getFieldLabel(fieldName)} must be no more than ${errors['max'].max}`;
+    }
+    
+    if (errors['pattern']) {
+      return `${this.getFieldLabel(fieldName)} contains invalid characters`;
+    }
+    
+    return '';
+  }
+  
+  /**
+   * Get form error messages
+   */
+  protected getFormErrors(): string[] {
+    const errors: string[] = [];
+    const formErrors = this.inventoryForm.errors;
+    
+    if (formErrors) {
+      if (formErrors['futurePurchaseDate']) {
+        errors.push('Purchase date cannot be in the future');
+      }
+      
+      if (formErrors['invalidDateRange']) {
+        errors.push('Expiration date must be after purchase date');
+      }
+    }
+    
+    return errors;
+  }
+  
+  /**
+   * Get field label for error messages
+   */
+  private getFieldLabel(fieldName: string): string {
+    const labels: { [key: string]: string } = {
+      ingredientName: 'Ingredient name',
+      quantity: 'Quantity',
+      unit: 'Unit',
+      category: 'Category',
+      purchaseDate: 'Purchase date',
+      expirationDate: 'Expiration date',
+      location: 'Location',
+      cost: 'Cost'
+    };
+    
+    return labels[fieldName] || fieldName;
+  }
+  
+  /**
+   * Handle form submission
+   */
+  protected onSubmit(): void {
+    if (this.inventoryForm.valid) {
+      this.isLoading.set(true);
+      this.errorMessage.set('');
+      this.successMessage.set('');
+      
+      const formData = this.inventoryForm.value;
+      
+      // Convert date strings to Date objects
+      const inventoryData: InventoryCreation = {
+        ingredientName: formData.ingredientName.trim(),
+        quantity: parseFloat(formData.quantity),
+        unit: formData.unit,
+        category: formData.category,
+        purchaseDate: new Date(formData.purchaseDate),
+        expirationDate: new Date(formData.expirationDate),
+        location: formData.location,
+        cost: parseFloat(formData.cost)
+      };
+      
+      this.inventoryService.createInventoryItem(inventoryData).subscribe({
+        next: (response) => {
+          this.isLoading.set(false);
+          if (response.success) {
+            this.successMessage.set(response.message);
+            // Reset form after successful creation
+            this.resetForm();
+            // Redirect to inventory list after a short delay
+            setTimeout(() => {
+              this.router.navigate(['/inventory']);
+            }, 2000);
+          } else {
+            this.errorMessage.set(response.message);
+          }
+        },
+        error: (error) => {
+          this.isLoading.set(false);
+          this.errorMessage.set('Failed to create inventory item. Please try again.');
+          console.error('Error creating inventory item:', error);
+        }
+      });
+    } else {
+      this.errorMessage.set('Please correct the form errors.');
+      this.inventoryForm.markAllAsTouched();
+    }
+  }
+  
+  /**
+   * Reset the form to initial state
+   */
+  protected resetForm(): void {
+    this.inventoryForm.reset();
+    this.setDefaultValues();
+    this.errorMessage.set('');
+    this.successMessage.set('');
+  }
+  
+  /**
+   * Navigate to dashboard
+   */
+  protected goToDashboard(): void {
+    this.router.navigate(['/dashboard']);
+  }
+  
+  /**
+   * Navigate back to inventory list
+   */
+  protected goBack(): void {
+    this.router.navigate(['/inventory']);
+  }
+  
+  /**
+   * Format currency for display
+   */
+  protected formatCurrency(amount: number): string {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(amount);
+  }
+  
+  /**
+   * Get minimum date for purchase date (today)
+   */
+  protected getMinPurchaseDate(): string {
+    return new Date().toISOString().split('T')[0];
+  }
+  
+  /**
+   * Get minimum date for expiration date (tomorrow)
+   */
+  protected getMinExpirationDate(): string {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return tomorrow.toISOString().split('T')[0];
+  }
+  
+  /**
+   * Update expiration date when purchase date changes
+   */
+  protected onPurchaseDateChange(): void {
+    const purchaseDate = this.inventoryForm.get('purchaseDate')?.value;
+    if (purchaseDate) {
+      const purchase = new Date(purchaseDate);
+      const expiration = new Date(purchase);
+      expiration.setDate(expiration.getDate() + 7); // Default to 7 days later
+      
+      this.inventoryForm.patchValue({
+        expirationDate: expiration.toISOString().split('T')[0]
+      });
+    }
+  }
+}

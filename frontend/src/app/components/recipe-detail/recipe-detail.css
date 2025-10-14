@@ -4,13 +4,13 @@
 
 .recipe-detail-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: white;
   padding-bottom: 2rem;
 }
 
 /* Header Styles */
 .recipe-detail-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: lightblue;
   color: white;
   padding: 2rem 0;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -55,21 +55,21 @@
 }
 
 .card-header {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  background: #f8f9fa;
   border-bottom: 2px solid #dee2e6;
   border-radius: 15px 15px 0 0 !important;
   padding: 1.25rem 1.5rem;
 }
 
 .card-title {
-  color: #2c3e50;
+  color: black;
   font-weight: 700;
   font-size: 1.25rem;
 }
 
 /* Recipe Header Card */
 .recipe-header-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: green;
   color: white;
 }
 
@@ -166,14 +166,14 @@
 }
 
 .info-item strong {
-  color: #2c3e50;
+  color: black;
   font-weight: 600;
   display: block;
   margin-bottom: 0.5rem;
 }
 
 .info-description {
-  color: #6c757d;
+  color: black;
   font-size: 0.9rem;
   margin-top: 0.5rem;
   margin-bottom: 0;
@@ -182,7 +182,7 @@
 
 .time-estimate {
   font-weight: 600;
-  color: #667eea;
+  color: green;
   font-size: 1.1rem;
 }
 
@@ -230,7 +230,7 @@
 .ingredient-text,
 .instruction-text {
   flex: 1;
-  color: #2c3e50;
+  color: black;
   font-size: 1rem;
   line-height: 1.5;
   margin: 0;
@@ -238,12 +238,13 @@
 
 /* Actions Card */
 .actions-card {
-  position: sticky;
-  top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .actions-card .card-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: green;
   color: white;
   border-radius: 15px 15px 0 0 !important;
 }
@@ -266,23 +267,25 @@
 }
 
 .btn-warning {
-  background: linear-gradient(135deg, #ffc107 0%, #ff8c00 100%);
+  background: yellow;
   border: none;
-  color: #000;
+  color: black;
 }
 
 .btn-warning:hover {
-  background: linear-gradient(135deg, #e0a800 0%, #e67e00 100%);
-  color: #000;
+  background: yellow;
+  color: black;
 }
 
 .btn-danger {
-  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  background: red;
   border: none;
+  color: black;
 }
 
 .btn-danger:hover {
-  background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+  background: red;
+  color: black;
 }
 
 /* Metadata Card */
@@ -305,13 +308,13 @@
 }
 
 .metadata-item strong {
-  color: #2c3e50;
+  color: black;
   font-weight: 600;
   font-size: 0.9rem;
 }
 
 .metadata-item span {
-  color: #6c757d;
+  color: black;
   font-size: 0.9rem;
 }
 
@@ -345,19 +348,6 @@
   transform: translateY(-2px);
 }
 
-.quick-stat-icon {
-  background: #667eea;
-  color: white;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  flex-shrink: 0;
-}
-
 .quick-stat-content {
   flex: 1;
 }
@@ -365,13 +355,13 @@
 .quick-stat-value {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #2c3e50;
+  color: black;
   margin-bottom: 0.25rem;
 }
 
 .quick-stat-label {
   font-size: 0.8rem;
-  color: #6c757d;
+  color: black;
   font-weight: 500;
 }
 
@@ -383,7 +373,7 @@
 }
 
 .alert-danger {
-  background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+  background: lightblue;
   color: #721c24;
 }
 

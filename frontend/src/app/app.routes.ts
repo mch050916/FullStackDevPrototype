@@ -50,7 +50,11 @@ export const routes: Routes = [
   // Inventory routes
   {
     path: 'inventory',
-    loadComponent: () => import('./components/inventory/inventory').then(m => m.InventoryComponent)
+    loadComponent: () => import('./components/inventory-list/inventory-list').then(m => m.InventoryListComponent)
+  },
+  {
+    path: 'inventory/add',
+    loadComponent: () => import('./components/inventory-create/inventory-create').then(m => m.InventoryCreateComponent)
   },
   
   // Not found routes - 404 page (catches all unmatched routes)
