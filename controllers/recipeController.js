@@ -113,6 +113,13 @@ const createRecipe = async (req, res) => {
         });
         
         if (existingRecipe) {
+            // Check if this is an API call
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'A recipe with this title already exists. Please choose a different title.'
+                });
+            }
             return res.render('add-recipe', {
                 error: 'A recipe with this title already exists. Please choose a different title.',
                 success: null,
@@ -123,6 +130,13 @@ const createRecipe = async (req, res) => {
         // Server-side validation
         const validationErrors = validateRecipeData(recipeData);
         if (validationErrors.length > 0) {
+            // Check if this is an API call
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: validationErrors.join(', ')
+                });
+            }
             return res.render('add-recipe', {
                 error: validationErrors.join(', '),
                 success: null,
@@ -130,13 +144,27 @@ const createRecipe = async (req, res) => {
             });
         }
         
-        // Generate sequential recipe ID
-        const recipeCount = await Recipe.countDocuments() + 1;
-        recipeData.recipeId = `R-${recipeCount.toString().padStart(5, '0')}`;
+        // Generate sequential recipe ID by finding the highest existing ID
+        const lastRecipe = await Recipe.findOne({}, {}, { sort: { 'recipeId': -1 } });
+        let nextId = 1;
+        if (lastRecipe && lastRecipe.recipeId) {
+            const lastIdNumber = parseInt(lastRecipe.recipeId.replace('R-', ''));
+            nextId = lastIdNumber + 1;
+        }
+        recipeData.recipeId = `R-${nextId.toString().padStart(5, '0')}`;
         
         // Create and save recipe using Mongoose
         const newRecipe = new Recipe(recipeData);
         await newRecipe.save();
+        
+        // Check if this is an API call
+        if (req.path.startsWith('/api/')) {
+            return res.status(201).json({
+                success: true,
+                message: 'Recipe created successfully!',
+                recipe: newRecipe
+            });
+        }
         
         res.redirect('/recipes-33413126');
         
@@ -146,6 +174,13 @@ const createRecipe = async (req, res) => {
         // Handle Mongoose validation errors
         if (error.name === 'ValidationError') {
             const mongooseErrors = Object.values(error.errors).map(err => err.message);
+            // Check if this is an API call
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: mongooseErrors.join(', ')
+                });
+            }
             return res.render('add-recipe', {
                 error: mongooseErrors.join(', '),
                 success: null,
@@ -155,10 +190,25 @@ const createRecipe = async (req, res) => {
         
         // Handle duplicate key errors
         if (error.code === 11000) {
+            // Check if this is an API call
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'A recipe with this title already exists. Please choose a different title.'
+                });
+            }
             return res.render('add-recipe', {
                 error: 'A recipe with this title already exists. Please choose a different title.',
                 success: null,
                 formData: req.body
+            });
+        }
+        
+        // Check if this is an API call
+        if (req.path.startsWith('/api/')) {
+            return res.status(500).json({
+                success: false,
+                message: 'An error occurred while creating the recipe. Please try again.'
             });
         }
         
@@ -179,12 +229,24 @@ const updateRecipe = async (req, res) => {
         // Validate recipe ID format
         const pattern = /^R-\d{5}$/;
         if (!pattern.test(recipeId)) {
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid recipe ID format'
+                });
+            }
             return res.redirect('/error-33413126');
         }
 
         // Check if recipe exists and belongs to user
         const existingRecipe = await Recipe.findOne({ recipeId: recipeId, userId: req.userId });
         if (!existingRecipe) {
+            if (req.path.startsWith('/api/')) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Recipe not found'
+                });
+            }
             return res.redirect('/404-33413126');
         }
 
@@ -197,6 +259,12 @@ const updateRecipe = async (req, res) => {
             });
 
             if (duplicateRecipe) {
+                if (req.path.startsWith('/api/')) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'A recipe with this title already exists. Please choose a different title.'
+                    });
+                }
                 return res.render('edit-recipe', {
                     error: 'A recipe with this title already exists. Please choose a different title.',
                     recipe: existingRecipe,
@@ -208,6 +276,12 @@ const updateRecipe = async (req, res) => {
         // Validate update data
         const validationErrors = validateRecipeData({ ...existingRecipe.toObject(), ...updateData });
         if (validationErrors.length > 0) {
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: validationErrors.join(', ')
+                });
+            }
             return res.render('edit-recipe', {
                 error: validationErrors.join(', '),
                 recipe: existingRecipe,
@@ -223,7 +297,22 @@ const updateRecipe = async (req, res) => {
         );
 
         if (!updatedRecipe) {
+            if (req.path.startsWith('/api/')) {
+                return res.status(500).json({
+                    success: false,
+                    message: 'Failed to update recipe'
+                });
+            }
             return res.redirect('/error-33413126');
+        }
+
+        // Check if this is an API call
+        if (req.path.startsWith('/api/')) {
+            return res.status(200).json({
+                success: true,
+                message: 'Recipe updated successfully!',
+                recipe: updatedRecipe
+            });
         }
 
         res.redirect('/recipes-33413126');
@@ -232,10 +321,22 @@ const updateRecipe = async (req, res) => {
         console.error('Error updating recipe:', error);
         if (error.name === 'ValidationError') {
             const mongooseErrors = Object.values(error.errors).map(err => err.message);
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: mongooseErrors.join(', ')
+                });
+            }
             return res.render('edit-recipe', {
                 error: mongooseErrors.join(', '),
                 recipe: req.body,
                 formData: req.body
+            });
+        }
+        if (req.path.startsWith('/api/')) {
+            return res.status(500).json({
+                success: false,
+                message: 'An error occurred while updating the recipe. Please try again.'
             });
         }
         res.redirect('/error-33413126');
@@ -280,6 +381,12 @@ const deleteRecipe = async (req, res) => {
         // Validate recipe ID format
         if (!recipeId) {
             console.error('Recipe ID is required');
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Recipe ID is required'
+                });
+            }
             return res.redirect('/error-33413126');
         }
         
@@ -287,6 +394,12 @@ const deleteRecipe = async (req, res) => {
         const pattern = /^R-\d{5}$/;
         if (!pattern.test(recipeId)) {
             console.error(`Invalid recipe ID format: ${recipeId}`);
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid recipe ID format'
+                });
+            }
             return res.redirect('/error-33413126');
         }
         
@@ -294,6 +407,12 @@ const deleteRecipe = async (req, res) => {
         const existingRecipe = await Recipe.findOne({ recipeId: recipeId, userId: req.userId });
         if (!existingRecipe) {
             console.error(`Recipe with ID ${recipeId} not found`);
+            if (req.path.startsWith('/api/')) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Recipe not found'
+                });
+            }
             return res.redirect('/404-33413126');
         }
         
@@ -302,15 +421,36 @@ const deleteRecipe = async (req, res) => {
         
         if (!deletedRecipe) {
             console.error(`Failed to delete recipe with ID ${recipeId}`);
+            if (req.path.startsWith('/api/')) {
+                return res.status(500).json({
+                    success: false,
+                    message: 'Failed to delete recipe'
+                });
+            }
             return res.redirect('/error-33413126');
         }
         
         // Recipe deleted successfully
         
+        // Check if this is an API call
+        if (req.path.startsWith('/api/')) {
+            return res.status(200).json({
+                success: true,
+                message: 'Recipe deleted successfully!',
+                recipeId: recipeId
+            });
+        }
+        
         // Redirect to recipe list with success feedback
         res.redirect('/recipes-33413126');
     } catch (error) {
         console.error('Error deleting recipe:', error);
+        if (req.path.startsWith('/api/')) {
+            return res.status(500).json({
+                success: false,
+                message: 'An error occurred while deleting the recipe. Please try again.'
+            });
+        }
         res.redirect('/error-33413126');
     }
 };

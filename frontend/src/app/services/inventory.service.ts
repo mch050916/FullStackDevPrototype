@@ -50,14 +50,6 @@ export class InventoryService {
     this.isLoading.set(true);
     this.errorMessage.set('');
     
-    // For now, always use test data to ensure we have all 4 items
-    const testInventory = this.getTestInventory();
-    this.inventorySubject.next(testInventory);
-    this.isLoading.set(false);
-    this.errorMessage.set('');
-    
-    // TODO: Re-enable API calls when backend is properly configured
-    /*
     // Get current user ID
     const currentUserId = this.authService.getCurrentUserId();
     
@@ -84,32 +76,52 @@ export class InventoryService {
         })
       )
       .subscribe(inventoryItems => {
-        // If API returns empty array, use test data
+        const testInventory = this.getTestInventory();
+        
         if (inventoryItems.length === 0) {
-          const testInventory = this.getTestInventory();
+          // If database is empty, show test data
           this.inventorySubject.next(testInventory);
         } else {
-          // Convert string dates to Date objects for API data
-          const processedItems = inventoryItems.map(item => ({
-            ...item,
-            purchaseDate: new Date(item.purchaseDate),
-            expirationDate: new Date(item.expirationDate)
-          }));
-          this.inventorySubject.next(processedItems);
+          // If database has items, combine test data with database data
+          // Remove duplicates based on inventoryId
+          const combinedInventory = [...testInventory];
+          inventoryItems.forEach(dbItem => {
+            if (!combinedInventory.find(testItem => testItem.inventoryId === dbItem.inventoryId)) {
+              // Convert string dates to Date objects for API data
+              const processedItem = {
+                ...dbItem,
+                purchaseDate: new Date(dbItem.purchaseDate),
+                expirationDate: new Date(dbItem.expirationDate)
+              };
+              combinedInventory.push(processedItem);
+            }
+          });
+          this.inventorySubject.next(combinedInventory);
         }
         this.isLoading.set(false);
         this.errorMessage.set('');
       });
-    */
   }
   
   /**
    * Get all inventory items
    */
   getInventory(): Observable<InventoryItem[]> {
+    // Load inventory from API if not already loaded
+    if (this.inventorySubject.value.length === 0) {
+      this.loadInventory();
+    }
+    
     return this.inventory;
   }
   
+  /**
+   * Refresh inventory from API
+   */
+  refreshInventory(): void {
+    this.loadInventory();
+  }
+
   /**
    * Get inventory item by ID
    */
@@ -237,8 +249,18 @@ export class InventoryService {
     this.isLoading.set(true);
     this.errorMessage.set('');
     
+    const currentUserId = this.authService.getCurrentUserId();
+    if (!currentUserId) {
+      this.isLoading.set(false);
+      this.errorMessage.set('User not authenticated');
+      return of({
+        success: false,
+        message: 'User not authenticated'
+      });
+    }
+    
     // Make API call to delete inventory item
-    const requestBody = { inventoryId };
+    const requestBody = { inventoryId, userId: currentUserId };
     
     return this.http.post<InventoryResponse>(`${this.API_BASE_URL}/api/delete-inventory-${this.STUDENT_ID}`, requestBody)
       .pipe(

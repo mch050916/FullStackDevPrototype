@@ -6,7 +6,7 @@
 const express = require('express');
 const router = express.Router();
 const inventoryController = require('../controllers/inventoryController');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, requireRole } = require('../middleware/auth');
 
 // GET /inventory-33413126 - Show inventory listing page
 router.get('/inventory-33413126', requireAuth, inventoryController.showInventory);
@@ -34,7 +34,7 @@ router.post('/edit-inventory-33413126/:inventoryId', requireAuth, inventoryContr
 router.get('/api/inventory-33413126', requireAuth, inventoryController.getInventory);
 
 // POST /api/add-inventory-33413126 - Create new inventory item via API
-router.post('/api/add-inventory-33413126', requireAuth, inventoryController.createInventoryItem);
+router.post('/api/add-inventory-33413126', requireAuth, requireRole(['chef']), inventoryController.createInventoryItem);
 
 // GET /api/inventory-33413126/:inventoryId - Get inventory item by ID
 router.get('/api/inventory-33413126/:inventoryId', requireAuth, inventoryController.getInventoryById);

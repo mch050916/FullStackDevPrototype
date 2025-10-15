@@ -5,6 +5,7 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, catchError, map, of, timer, switchMap } from 'rxjs';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { AuthService } from './auth.service';
 import { InventoryService } from './inventory.service';
 import { RecipeService } from './recipe.service';
@@ -35,13 +36,13 @@ export class DashboardService {
   private readonly STUDENT_ID = '33413126';
   
   // Signals for reactive state management
-  private dashboardDataSubject = new BehaviorSubject<DashboardData | null>(null);
-  public dashboardData$ = this.dashboardDataSubject.asObservable();
+  private dashboardDataSignal = signal<DashboardData | null>(null);
+  public dashboardData$ = toObservable(this.dashboardDataSignal);
   
   // Computed signals for easy access
-  public dashboardData = computed(() => this.dashboardDataSubject.value);
-  public stats = computed(() => this.dashboardDataSubject.value?.stats || null);
-  public user = computed(() => this.dashboardDataSubject.value?.user || null);
+  public dashboardData = computed(() => this.dashboardDataSignal());
+  public stats = computed(() => this.dashboardDataSignal()?.stats || null);
+  public user = computed(() => this.dashboardDataSignal()?.user || null);
   public isLoading = signal(false);
   public errorMessage = signal('');
 
@@ -59,14 +60,19 @@ export class DashboardService {
    * Fetch dashboard data from backend
    */
   fetchDashboardData(): Observable<DashboardData> {
-    // Combine both observables to get real-time counts
+    console.log('DashboardService: fetchDashboardData called');
+    
+    // Get current data from both services (they will load if empty)
     return this.inventoryService.getInventory().pipe(
       switchMap(inventory => {
+        console.log('DashboardService: Got inventory data:', inventory.length, 'items');
         return this.recipeService.getRecipes().pipe(
           map(recipes => {
+            console.log('DashboardService: Got recipe data:', recipes.length, 'recipes');
+            
             const dashboardData: DashboardData = {
               user: {
-                userId: 'Cheuk Hin Chester Man-33413126',
+                userId: 'U-34846',
                 email: 'chef@gmail.com',
                 fullname: 'Cheuk Hin Chester Man',
                 role: 'chef'
@@ -80,8 +86,10 @@ export class DashboardService {
               }
             };
 
+            console.log('DashboardService: Final dashboard data:', dashboardData.stats);
+
             // Update the dashboard with real data
-            this.dashboardDataSubject.next(dashboardData);
+            this.dashboardDataSignal.set(dashboardData);
             this.isLoading.set(false);
             this.errorMessage.set('');
             
@@ -96,10 +104,10 @@ export class DashboardService {
    * Set up real-time updates using timer
    */
   private setupRealTimeUpdates(): void {
-    // Update dashboard data every 30 seconds
-    timer(0, 30000).pipe(
+    // Update dashboard data every 60 seconds
+    timer(60000, 60000).pipe(
       switchMap(() => {
-        // Always fetch test data for now
+        console.log('DashboardService: Real-time update triggered');
         return this.fetchDashboardData();
       })
     ).subscribe();

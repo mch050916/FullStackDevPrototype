@@ -2,7 +2,7 @@
  * Recipe model interface
  */
 
-// Main recipe interface - matches the backend Recipe model
+// Main recipe interface 
 export interface Recipe {
   recipeId: string; 
   userId: string;
@@ -73,12 +73,12 @@ export interface RecipeValidationConstraints {
   ingredients: {
     minCount: number; // 1
     maxCount: number; // 20
-    minLength: number; // 3 characters per ingredient
+    minLength: number; // 1 character per ingredient
   };
   instructions: {
     minCount: number; // 1
     maxCount: number; // 15
-    minLength: number; // 10 characters per instruction
+    minLength: number; // 1 character per instruction
   };
 }
 
@@ -87,12 +87,12 @@ export const RECIPE_VALIDATION_CONSTRAINTS: RecipeValidationConstraints = {
   ingredients: {
     minCount: 1,
     maxCount: 20,
-    minLength: 3
+    minLength: 1
   },
   instructions: {
     minCount: 1,
     maxCount: 15,
-    minLength: 10
+    minLength: 1
   }
 };
 

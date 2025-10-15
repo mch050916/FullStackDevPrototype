@@ -38,6 +38,10 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     // Load dashboard data on component initialization
     this.loadDashboardData();
+    
+    // Debug: Log the stats signal value
+    console.log('DashboardComponent: ngOnInit - stats signal:', this.stats());
+    console.log('DashboardComponent: ngOnInit - dashboardData signal:', this.dashboardData());
   }
 
   /**
@@ -52,6 +56,11 @@ export class DashboardComponent implements OnInit {
         this.isLoading.set(false);
         this.lastUpdated.set(new Date());
         this.errorMessage.set('');
+        
+        // Debug: Log the received data and current signal values
+        console.log('DashboardComponent: loadDashboardData - received data:', data);
+        console.log('DashboardComponent: loadDashboardData - stats signal after:', this.stats());
+        console.log('DashboardComponent: loadDashboardData - dashboardData signal after:', this.dashboardData());
       },
       error: (error) => {
         this.isLoading.set(false);

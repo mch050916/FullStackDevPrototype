@@ -30,7 +30,7 @@ const recipeSchema = new mongoose.Schema({
         trim: true,
         minlength: 2,
         maxlength: 50,
-        match: [/^[a-zA-Z\s\-']+$/, 'Chef name can only contain letters, spaces, hyphens, and apostrophes']
+        match: [/^[a-zA-Z0-9\s\-']+$/, 'Chef name can only contain letters, numbers, spaces, hyphens, and apostrophes']
     },
     ingredients: {
         type: [String],

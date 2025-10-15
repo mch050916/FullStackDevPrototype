@@ -12,8 +12,10 @@ const validateInventoryData = (inventoryData) => {
     if (!inventoryData.userId || inventoryData.userId.trim() === '') {
         errors.push('User ID is required');
     } else {
-        if (!inventoryData.userId.includes('-')) {
-            errors.push('User ID must be in format: Name-ID');
+        // Validate user ID format: U-XXXXX
+        const userIdPattern = /^U-\d{5}$/;
+        if (!userIdPattern.test(inventoryData.userId)) {
+            errors.push('User ID must be in format: U-XXXXX');
         }
     }
     
@@ -125,18 +127,49 @@ const createInventoryItem = async (req, res) => {
         const validationErrors = validateInventoryData(inventoryData);
         if (validationErrors.length > 0) {
             console.error('Inventory validation errors:', validationErrors.join(', '));
+            // Check if this is an API call
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: validationErrors.join(', ')
+                });
+            }
             return res.redirect('/error-33413126');
         }
         
-        // Generate sequential inventory ID
-        const inventoryCount = await InventoryItems.countDocuments() + 1;
-        inventoryData.inventoryId = `I-${inventoryCount.toString().padStart(5, '0')}`;
+        // Generate sequential inventory ID by finding the highest existing ID
+        const lastInventoryItem = await InventoryItems.findOne({}, {}, { sort: { 'inventoryId': -1 } });
+        let nextId = 1;
+        if (lastInventoryItem && lastInventoryItem.inventoryId) {
+            const lastIdNumber = parseInt(lastInventoryItem.inventoryId.replace('I-', ''));
+            nextId = lastIdNumber + 1;
+        }
+        inventoryData.inventoryId = `I-${nextId.toString().padStart(5, '0')}`;
         
         const newInventoryItem = new InventoryItems(inventoryData);
         await newInventoryItem.save();
+        
+        // Check if this is an API call
+        if (req.path.startsWith('/api/')) {
+            return res.status(201).json({
+                success: true,
+                message: 'Inventory item created successfully!',
+                inventoryItem: newInventoryItem
+            });
+        }
+        
         res.redirect('/inventory-33413126');
     } catch (error) {
         console.error('Error creating inventory item:', error);
+        
+        // Check if this is an API call
+        if (req.path.startsWith('/api/')) {
+            return res.status(500).json({
+                success: false,
+                message: 'An error occurred while creating the inventory item. Please try again.'
+            });
+        }
+        
         res.redirect('/error-33413126');
     }
 };
@@ -149,6 +182,12 @@ const deleteInventoryItem = async (req, res) => {
         // Validate inventory ID 
         if (!inventoryId) {
             console.error('Inventory ID is required');
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Inventory ID is required'
+                });
+            }
             return res.redirect('/error-33413126');
         }
         
@@ -156,6 +195,12 @@ const deleteInventoryItem = async (req, res) => {
         const pattern = /^I-\d{5}$/;
         if (!pattern.test(inventoryId)) {
             console.error(`Invalid inventory ID format: ${inventoryId}`);
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid inventory ID format'
+                });
+            }
             return res.redirect('/error-33413126');
         }
         
@@ -163,6 +208,12 @@ const deleteInventoryItem = async (req, res) => {
         const existingInventoryItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.userId });
         if (!existingInventoryItem) {
             console.error(`Inventory item with ID ${inventoryId} not found`);
+            if (req.path.startsWith('/api/')) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Inventory item not found'
+                });
+            }
             return res.redirect('/404-33413126');
         }
         
@@ -171,15 +222,36 @@ const deleteInventoryItem = async (req, res) => {
         
         if (!deletedInventoryItem) {
             console.error(`Failed to delete inventory item with ID ${inventoryId}`);
+            if (req.path.startsWith('/api/')) {
+                return res.status(500).json({
+                    success: false,
+                    message: 'Failed to delete inventory item'
+                });
+            }
             return res.redirect('/error-33413126');
         }
         
         // Inventory item deleted successfully
         
+        // Check if this is an API call
+        if (req.path.startsWith('/api/')) {
+            return res.status(200).json({
+                success: true,
+                message: 'Inventory item deleted successfully!',
+                inventoryId: inventoryId
+            });
+        }
+        
         // Redirect to inventory list with success feedback
         res.redirect('/inventory-33413126');
     } catch (error) {
         console.error('Error deleting inventory item:', error);
+        if (req.path.startsWith('/api/')) {
+            return res.status(500).json({
+                success: false,
+                message: 'An error occurred while deleting the inventory item. Please try again.'
+            });
+        }
         res.redirect('/error-33413126');
     }
 };
@@ -210,6 +282,12 @@ const updateInventoryItem = async (req, res) => {
         const pattern = /^I-\d{5}$/;
         if (!pattern.test(inventoryId)) {
             console.error(`Invalid inventory ID format: ${inventoryId}`);
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid inventory ID format'
+                });
+            }
             return res.redirect('/error-33413126');
         }
 
@@ -217,6 +295,12 @@ const updateInventoryItem = async (req, res) => {
         const existingItem = await InventoryItems.findOne({ inventoryId: inventoryId, userId: req.userId });
         if (!existingItem) {
             console.error(`Inventory item with ID ${inventoryId} not found`);
+            if (req.path.startsWith('/api/')) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Inventory item not found'
+                });
+            }
             return res.redirect('/404-33413126');
         }
 
@@ -224,6 +308,12 @@ const updateInventoryItem = async (req, res) => {
         const validationErrors = validateInventoryData({ ...existingItem.toObject(), ...updateData });
         if (validationErrors.length > 0) {
             console.error('Inventory update validation errors:', validationErrors.join(', '));
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: validationErrors.join(', ')
+                });
+            }
             return res.render('edit-inventory', {
                 error: validationErrors.join(', '),
                 inventoryItem: existingItem,
@@ -236,6 +326,12 @@ const updateInventoryItem = async (req, res) => {
         const expirationDate = new Date(updateData.expirationDate || existingItem.expirationDate);
         
         if (expirationDate <= purchaseDate) {
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Expiration date must be after purchase date'
+                });
+            }
             return res.render('edit-inventory', {
                 error: 'Expiration date must be after purchase date',
                 inventoryItem: existingItem,
@@ -252,20 +348,48 @@ const updateInventoryItem = async (req, res) => {
 
         if (!updatedItem) {
             console.error(`Failed to update inventory item with ID ${inventoryId}`);
+            if (req.path.startsWith('/api/')) {
+                return res.status(500).json({
+                    success: false,
+                    message: 'Failed to update inventory item'
+                });
+            }
             return res.redirect('/error-33413126');
         }
 
         // Inventory item updated successfully
+        
+        // Check if this is an API call
+        if (req.path.startsWith('/api/')) {
+            return res.status(200).json({
+                success: true,
+                message: 'Inventory item updated successfully!',
+                inventoryItem: updatedItem
+            });
+        }
+        
         res.redirect('/inventory-33413126');
 
     } catch (error) {
         console.error('Error updating inventory item:', error);
         if (error.name === 'ValidationError') {
             const mongooseErrors = Object.values(error.errors).map(err => err.message);
+            if (req.path.startsWith('/api/')) {
+                return res.status(400).json({
+                    success: false,
+                    message: mongooseErrors.join(', ')
+                });
+            }
             return res.render('edit-inventory', {
                 error: mongooseErrors.join(', '),
                 inventoryItem: req.body,
                 formData: req.body
+            });
+        }
+        if (req.path.startsWith('/api/')) {
+            return res.status(500).json({
+                success: false,
+                message: 'An error occurred while updating the inventory item. Please try again.'
             });
         }
         res.redirect('/error-33413126');

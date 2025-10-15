@@ -136,9 +136,9 @@ export class RecipeService {
     return [
       {
         recipeId: "R-00001",
-        userId: "Cheuk Hin Chester Man-33413126",
+        userId: "U-34846",
         title: "Classic Spaghetti Carbonara",
-        chef: "Cheuk Hin Chester Man-33413126",
+        chef: "Cheuk Hin Chester Man",
         ingredients: ["400g spaghetti", "200g pancetta", "4 large eggs", "100g Pecorino Romano", "Black pepper"],
         instructions: ["Boil salted water for pasta", "Cook pancetta until crispy", "Whisk eggs with cheese and pepper", "Combine hot pasta with pancetta", "Add egg mixture off heat and stir"],
         mealType: "Dinner",
@@ -151,9 +151,9 @@ export class RecipeService {
       },
       {
         recipeId: "R-00002",
-        userId: "Cheuk Hin Chester Man-33413126",
+        userId: "U-34846",
         title: "Avocado Toast Supreme",
-        chef: "Cheuk Hin Chester Man-33413126",
+        chef: "Cheuk Hin Chester Man",
         ingredients: ["2 slices sourdough bread", "1 ripe avocado", "1 tomato", "Feta cheese", "Olive oil", "Lemon juice"],
         instructions: ["Toast bread until golden brown", "Mash avocado with lemon juice", "Slice tomato into thin pieces", "Spread avocado mixture on toast", "Top with tomato slices and feta"],
         mealType: "Breakfast",
@@ -166,9 +166,9 @@ export class RecipeService {
       },
       {
         recipeId: "R-00003",
-        userId: "Cheuk Hin Chester Man-33413126",
+        userId: "U-34846",
         title: "Chicken Stir Fry",
-        chef: "Cheuk Hin Chester Man-33413126",
+        chef: "Cheuk Hin Chester Man",
         ingredients: ["2 chicken breasts", "1 broccoli head", "2 carrots", "3 tbsp soy sauce", "3 garlic cloves", "1 inch ginger"],
         instructions: ["Cut chicken into bite-sized pieces", "Chop vegetables into small pieces", "Heat oil in wok over high heat", "Stir-fry chicken until golden brown", "Add vegetables and cook until tender", "Add soy sauce and seasonings to taste"],
         mealType: "Dinner",
@@ -181,9 +181,9 @@ export class RecipeService {
       },
       {
         recipeId: "R-00004",
-        userId: "Cheuk Hin Chester Man-33413126",
+        userId: "U-34846",
         title: "Greek Salad",
-        chef: "Cheuk Hin Chester Man-33413126",
+        chef: "Cheuk Hin Chester Man",
         ingredients: ["1 cucumber", "2 tomatoes", "1 red onion", "100g feta cheese", "1/2 cup olives", "2 tbsp olive oil", "1 tbsp lemon juice"],
         instructions: ["Chop cucumber, tomatoes, and onion into pieces", "Combine all vegetables in large bowl", "Add crumbled feta cheese on top", "Add olives and mix gently", "Drizzle with olive oil and lemon juice", "Season with salt and pepper to taste"],
         mealType: "Lunch",
@@ -196,9 +196,9 @@ export class RecipeService {
       },
       {
         recipeId: "R-00005",
-        userId: "Cheuk Hin Chester Man-33413126",
+        userId: "U-34846",
         title: "Chocolate Chip Cookies",
-        chef: "Cheuk Hin Chester Man-33413126",
+        chef: "Cheuk Hin Chester Man",
         ingredients: ["2 cups flour", "1/2 tsp baking soda", "1/2 tsp salt", "3/4 cup butter", "1 cup brown sugar", "1/2 cup white sugar", "1 tsp vanilla", "1 egg", "1 egg yolk", "2 cups chocolate chips"],
         instructions: ["Preheat oven to 325°F and prepare baking sheets", "Sift flour, baking soda, and salt together", "Cream butter and sugars until light and fluffy", "Beat in vanilla extract and eggs one at a time", "Mix in flour mixture gradually until combined", "Stir in chocolate chips until evenly distributed", "Drop rounded tablespoons onto prepared baking sheets", "Bake for 15-17 minutes until golden brown"],
         mealType: "Snack",
@@ -213,17 +213,90 @@ export class RecipeService {
   }
 
   /**
+   * Load recipes from API
+   */
+  loadRecipes(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    
+    // Get current user ID
+    const currentUserId = this.authService.getCurrentUserId();
+    console.log('RecipeService: Loading recipes for user:', currentUserId);
+    
+    if (!currentUserId) {
+      this.isLoading.set(false);
+      this.errorMessage.set('User not authenticated');
+      // Use test data even when not authenticated for development
+      const testRecipes = this.getTestRecipes();
+      this.recipesSubject.next(testRecipes);
+      return;
+    }
+    
+    // Make API call to get recipes
+    this.http.get<Recipe[]>(`${this.API_BASE_URL}/api/recipes-${this.STUDENT_ID}?userId=${currentUserId}`)
+      .pipe(
+        catchError(error => {
+          console.error('Error loading recipes:', error);
+          this.errorMessage.set('Failed to load recipes');
+          // Fallback to test data if API fails
+          const testRecipes = this.getTestRecipes();
+          this.recipesSubject.next(testRecipes);
+          this.isLoading.set(false);
+          return of([]);
+        })
+      )
+      .subscribe(recipes => {
+        console.log('RecipeService: API returned', recipes.length, 'recipes');
+        console.log('RecipeService: Database recipe IDs:', recipes.map(r => r.recipeId));
+        
+        if (recipes.length === 0) {
+          // If database is empty, show test data
+          const testRecipes = this.getTestRecipes();
+          console.log('RecipeService: Using test data only,', testRecipes.length, 'recipes');
+          this.recipesSubject.next(testRecipes);
+        } else {
+          // If database has items, prioritize database data and add test data only if not conflicting
+          const testRecipes = this.getTestRecipes();
+          const combinedRecipes = [...recipes]; // Start with database recipes
+          
+          console.log('RecipeService: Test recipe IDs:', testRecipes.map(r => r.recipeId));
+          
+          // Add test recipes only if they don't conflict with database recipes
+          testRecipes.forEach(testRecipe => {
+            if (!combinedRecipes.find(dbRecipe => dbRecipe.recipeId === testRecipe.recipeId)) {
+              combinedRecipes.push(testRecipe);
+              console.log('RecipeService: Added test recipe:', testRecipe.recipeId);
+            } else {
+              console.log('RecipeService: Skipped conflicting test recipe:', testRecipe.recipeId);
+            }
+          });
+          
+          console.log('RecipeService: Final combined recipes:', combinedRecipes.length);
+          console.log('RecipeService: Final recipe IDs:', combinedRecipes.map(r => r.recipeId));
+          this.recipesSubject.next(combinedRecipes);
+        }
+        this.isLoading.set(false);
+        this.errorMessage.set('');
+      });
+  }
+
+  /**
    * Get all recipes for the current user
    */
   getRecipes(): Observable<Recipe[]> {
-    // For now, return test data from sampleData
-    const testRecipes = this.getTestRecipes();
-
-    this.recipesSubject.next(testRecipes);
-    this.isLoading.set(false);
-    this.errorMessage.set('');
+    // Load recipes from API if not already loaded
+    if (this.recipesSubject.value.length === 0) {
+      this.loadRecipes();
+    }
     
-    return of(testRecipes);
+    return this.recipes$;
+  }
+
+  /**
+   * Refresh recipes from API
+   */
+  refreshRecipes(): void {
+    this.loadRecipes();
   }
 
   /**
@@ -249,8 +322,8 @@ export class RecipeService {
    * Create new recipe
    */
   createRecipe(recipeData: RecipeCreation): Observable<RecipeResponse> {
-    // For now, simulate creation with test data
     this.isLoading.set(true);
+    this.errorMessage.set('');
     
     // Validate the recipe data
     const validation = this.validateRecipe(recipeData);
@@ -263,11 +336,6 @@ export class RecipeService {
       });
     }
 
-    // Generate new recipe ID
-    const currentRecipes = this.recipesSubject.value;
-    const nextId = currentRecipes.length + 1;
-    const newRecipeId = `R-${nextId.toString().padStart(5, '0')}`;
-
     // Get current user ID
     const currentUserId = this.authService.getCurrentUserId();
     if (!currentUserId) {
@@ -279,26 +347,34 @@ export class RecipeService {
       });
     }
 
-    // Create new recipe
-    const newRecipe: Recipe = {
-      recipeId: newRecipeId,
-      userId: currentUserId,
+    // Prepare request body with user ID
+    const requestBody = {
       ...recipeData,
-      createdDate: new Date(),
-      updatedAt: new Date()
+      userId: currentUserId
     };
 
-    // Add to recipes list
-    this.recipesSubject.next([...currentRecipes, newRecipe]);
-
-    this.isLoading.set(false);
-    this.errorMessage.set('');
-    
-    return of({
-      success: true,
-      message: 'Recipe created successfully!',
-      recipe: newRecipe
-    });
+    // Make API call to create recipe
+    return this.http.post<RecipeResponse>(`${this.API_BASE_URL}/api/add-recipe-${this.STUDENT_ID}`, requestBody)
+      .pipe(
+        map(response => {
+          this.isLoading.set(false);
+          this.errorMessage.set('');
+          // Reload recipes after successful creation
+          setTimeout(() => {
+            this.loadRecipes();
+          }, 500); // Small delay to ensure database is updated
+          return response;
+        }),
+        catchError(error => {
+          this.isLoading.set(false);
+          this.errorMessage.set('Failed to create recipe');
+          console.error('Error creating recipe:', error);
+          return of({
+            success: false,
+            message: 'Failed to create recipe'
+          });
+        })
+      );
   }
 
   /**
@@ -374,44 +450,46 @@ export class RecipeService {
     return ['Easy', 'Medium', 'Hard'];
   }
 
-  /**
-   * Refresh recipes list
-   */
-  refreshRecipes(): void {
-    this.isLoading.set(true);
-    this.getRecipes().subscribe();
-  }
 
   /**
    * Delete recipe
    */
   deleteRecipe(recipeId: string): Observable<RecipeResponse> {
     this.isLoading.set(true);
-    
-    // Simulate deletion with test data
-    const currentRecipes = this.recipesSubject.value;
-    const recipeIndex = currentRecipes.findIndex(recipe => recipe.recipeId === recipeId);
-    
-    if (recipeIndex === -1) {
-      this.isLoading.set(false);
-      this.errorMessage.set('Recipe not found');
-      return of({
-        success: false,
-        message: 'Recipe not found'
-      });
-    }
-
-    // Remove recipe from list
-    const updatedRecipes = currentRecipes.filter(recipe => recipe.recipeId !== recipeId);
-    this.recipesSubject.next(updatedRecipes);
-
-    this.isLoading.set(false);
     this.errorMessage.set('');
     
-    return of({
-      success: true,
-      message: 'Recipe deleted successfully!'
-    });
+    const currentUserId = this.authService.getCurrentUserId();
+    if (!currentUserId) {
+      this.isLoading.set(false);
+      this.errorMessage.set('User not authenticated');
+      return of({
+        success: false,
+        message: 'User not authenticated'
+      });
+    }
+    
+    // Make API call to delete recipe
+    const requestBody = { recipeId, userId: currentUserId };
+    
+    return this.http.post<RecipeResponse>(`${this.API_BASE_URL}/api/delete-recipe-${this.STUDENT_ID}`, requestBody)
+      .pipe(
+        map(response => {
+          this.isLoading.set(false);
+          this.errorMessage.set('');
+          // Reload recipes after successful deletion
+          this.loadRecipes();
+          return response;
+        }),
+        catchError(error => {
+          this.isLoading.set(false);
+          this.errorMessage.set('Failed to delete recipe');
+          console.error('Error deleting recipe:', error);
+          return of({
+            success: false,
+            message: 'Failed to delete recipe'
+          });
+        })
+      );
   }
 
   /**

@@ -28,10 +28,15 @@ export class RecipeListComponent implements OnInit {
   protected readonly selectedDifficulty = signal('');
   protected readonly sortBy = signal('createdDate');
   protected readonly sortOrder = signal<'asc' | 'desc'>('desc');
+  
+  // Local recipes signal to ensure reactivity
+  protected readonly recipes = signal<Recipe[]>([]);
 
   // Computed signals for filtered and sorted recipes
   protected readonly filteredRecipes = computed(() => {
-    let recipes = this.recipeService.recipes();
+    let recipes = this.recipes();
+    console.log('RecipeList: filteredRecipes computed with', recipes.length, 'recipes');
+    console.log('RecipeList: Recipe IDs:', recipes.map(r => r.recipeId));
     
     // Apply search filter
     const search = this.searchTerm().toLowerCase();
@@ -42,6 +47,7 @@ export class RecipeListComponent implements OnInit {
         recipe.cuisineType.toLowerCase().includes(search) ||
         recipe.ingredients.some(ingredient => ingredient.toLowerCase().includes(search))
       );
+      console.log('RecipeList: After search filter:', recipes.length, 'recipes');
     }
     
     // Apply meal type filter
@@ -93,10 +99,11 @@ export class RecipeListComponent implements OnInit {
       return 0;
     });
     
+    console.log('RecipeList: Final filtered recipes:', recipes.length, 'recipes');
     return recipes;
   });
 
-  protected readonly totalRecipes = computed(() => this.recipeService.recipes().length);
+  protected readonly totalRecipes = computed(() => this.recipes().length);
   protected readonly filteredCount = computed(() => this.filteredRecipes().length);
 
   // Injected services
@@ -115,6 +122,17 @@ export class RecipeListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadRecipes();
+    
+    // Subscribe to recipe changes to ensure reactive updates
+    this.recipeService.getRecipes().subscribe({
+      next: (recipes) => {
+        console.log('RecipeList: ngOnInit subscription received', recipes.length, 'recipes');
+        this.recipes.set(recipes); 
+      },
+      error: (error) => {
+        console.error('RecipeList: ngOnInit subscription error:', error);
+      }
+    });
   }
 
   /**
@@ -124,10 +142,16 @@ export class RecipeListComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set('');
     
+    // Force refresh recipes from API
+    this.recipeService.refreshRecipes();
+    
+    // Subscribe to recipe changes
     this.recipeService.getRecipes().subscribe({
       next: (recipes) => {
         this.isLoading.set(false);
         this.errorMessage.set('');
+        console.log('Recipe list loaded:', recipes.length, 'recipes');
+        this.recipes.set(recipes); // Update local signal to trigger computed signals
       },
       error: (error) => {
         this.isLoading.set(false);

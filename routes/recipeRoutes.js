@@ -48,4 +48,7 @@ router.get('/api/recipe-33413126/:recipeId', requireAuth, requireRole(['chef']),
 // POST /api/delete-recipe-33413126 - Delete recipe via API 
 router.post('/api/delete-recipe-33413126', requireAuth, requireRole(['chef']), recipeController.deleteRecipe);
 
+// POST /api/update-recipe-33413126/:recipeId - Update recipe via API 
+router.post('/api/update-recipe-33413126/:recipeId', requireAuth, requireRole(['chef']), recipeController.updateRecipe);
+
 module.exports = router;
