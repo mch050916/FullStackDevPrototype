@@ -31,12 +31,12 @@ export class InventoryEditComponent implements OnInit {
   @Output() inventoryUpdated = new EventEmitter<void>();
 
   // Injected services
-  private activeModal = inject(NgbActiveModal);
+  private activeModal = inject(NgbActiveModal, { optional: true });
   private formBuilder = inject(FormBuilder);
   private inventoryService = inject(InventoryService);
   
   // Component state
-  protected readonly inventoryForm: FormGroup;
+  protected inventoryForm!: FormGroup;
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly successMessage = signal('');
@@ -48,12 +48,15 @@ export class InventoryEditComponent implements OnInit {
   
   // Validation constraints
   protected readonly constraints = INVENTORY_VALIDATION_CONSTRAINTS;
-  
+
   constructor() {
-    this.inventoryForm = this.createForm();
+    // Form will be created in ngOnInit
   }
   
   ngOnInit(): void {
+    // Create the form first
+    this.inventoryForm = this.createForm();
+    
     // Wait for the inventoryItem to be set
     if (this.inventoryItem) {
       this.patchFormWithInventoryData();
@@ -258,7 +261,7 @@ export class InventoryEditComponent implements OnInit {
           if (response.success) {
             this.successMessage.set(response.message);
             this.inventoryUpdated.emit(); // Notify the parent component
-            setTimeout(() => this.activeModal.close('updated'), 1000); // Close modal after 1 second
+            setTimeout(() => this.activeModal?.close('updated'), 1000); // Close modal after 1 second
           } else {
             this.errorMessage.set(response.message);
           }
@@ -279,7 +282,7 @@ export class InventoryEditComponent implements OnInit {
    * Close the modal
    */
   protected close(): void {
-    this.activeModal.dismiss('cancel');
+    this.activeModal?.dismiss('cancel');
   }
   
   /**

@@ -2,16 +2,18 @@
  * Recipe Detail Component
  */
 
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RecipeService } from '../../services/recipe.service';
-import { Recipe } from '../../models/recipe';
+import { AuthService } from '../../services/auth.service';
+import { Recipe, RecipeUpdate } from '../../models/recipe';
 
 @Component({
   selector: 'app-recipe-detail',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './recipe-detail.html',
   styleUrl: './recipe-detail.css'
 })
@@ -20,16 +22,28 @@ export class RecipeDetailComponent implements OnInit {
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly recipe = signal<Recipe | null>(null);
+  protected readonly isEditing = signal(false);
+  protected readonly isSaving = signal(false);
+  protected readonly successMessage = signal('');
+
+  // Form for editing
+  recipeForm: FormGroup;
 
   // Computed signals for derived data
   protected readonly recipeId = computed(() => this.route.snapshot.paramMap.get('id'));
   protected readonly hasRecipe = computed(() => this.recipe() !== null);
 
+  // Injected services
+  private formBuilder = inject(FormBuilder);
+  private authService = inject(AuthService);
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private recipeService: RecipeService
-  ) {}
+  ) {
+    this.recipeForm = this.createForm();
+  }
 
   ngOnInit(): void {
     const recipeId = this.recipeId();
@@ -69,13 +83,224 @@ export class RecipeDetailComponent implements OnInit {
   }
 
   /**
-   * Navigate to edit recipe form
+   * Create the reactive form with validation
+   */
+  private createForm(): FormGroup {
+    const currentUser = this.authService.currentUser();
+    const chefName = currentUser?.fullname || '';
+    
+    return this.formBuilder.group({
+      title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
+      chef: [chefName, [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(/^[a-zA-Z\s\-']+$/)]],
+      ingredients: this.formBuilder.array([]),
+      instructions: this.formBuilder.array([]),
+      mealType: ['', Validators.required],
+      cuisineType: ['', Validators.required],
+      prepTime: [0, [Validators.required, Validators.min(1), Validators.max(480)]],
+      difficulty: ['', Validators.required],
+      servings: [1, [Validators.required, Validators.min(1), Validators.max(20)]]
+    });
+  }
+
+  /**
+   * Toggle edit mode
    */
   protected editRecipe(): void {
-    const recipeId = this.recipeId();
-    if (recipeId) {
-      this.router.navigate(['/recipes', recipeId, 'edit']);
+    if (this.isEditing()) {
+      this.cancelEdit();
+    } else {
+      this.startEdit();
     }
+  }
+
+  /**
+   * Start editing mode
+   */
+  private startEdit(): void {
+    const currentRecipe = this.recipe();
+    if (!currentRecipe) return;
+
+    this.isEditing.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.populateForm(currentRecipe);
+  }
+
+  /**
+   * Cancel editing mode
+   */
+  private cancelEdit(): void {
+    this.isEditing.set(false);
+    this.errorMessage.set('');
+    this.successMessage.set('');
+  }
+
+  /**
+   * Populate form with recipe data
+   */
+  private populateForm(recipe: Recipe): void {
+    this.recipeForm.patchValue({
+      title: recipe.title,
+      chef: recipe.chef,
+      mealType: recipe.mealType,
+      cuisineType: recipe.cuisineType,
+      prepTime: recipe.prepTime,
+      difficulty: recipe.difficulty,
+      servings: recipe.servings
+    });
+
+    // Clear existing arrays
+    this.clearFormArrays();
+    
+    // Add ingredients
+    recipe.ingredients.forEach(ingredient => {
+      this.addIngredient(ingredient);
+    });
+    
+    // Add instructions
+    recipe.instructions.forEach(instruction => {
+      this.addInstruction(instruction);
+    });
+  }
+
+  /**
+   * Clear form arrays
+   */
+  private clearFormArrays(): void {
+    while (this.ingredients.length !== 0) {
+      this.ingredients.removeAt(0);
+    }
+    while (this.instructions.length !== 0) {
+      this.instructions.removeAt(0);
+    }
+  }
+
+  /**
+   * Get ingredients form array
+   */
+  get ingredients() {
+    return this.recipeForm.get('ingredients') as any;
+  }
+
+  /**
+   * Get instructions form array
+   */
+  get instructions() {
+    return this.recipeForm.get('instructions') as any;
+  }
+
+  /**
+   * Add new ingredient field
+   */
+  addIngredient(value: string = ''): void {
+    this.ingredients.push(this.formBuilder.control(value, [
+      Validators.required,
+      Validators.minLength(3),
+      Validators.maxLength(100)
+    ]));
+  }
+
+  /**
+   * Remove ingredient field
+   */
+  removeIngredient(index: number): void {
+    if (this.ingredients.length > 1) {
+      this.ingredients.removeAt(index);
+    }
+  }
+
+  /**
+   * Add new instruction field
+   */
+  addInstruction(value: string = ''): void {
+    this.instructions.push(this.formBuilder.control(value, [
+      Validators.required,
+      Validators.minLength(10),
+      Validators.maxLength(500)
+    ]));
+  }
+
+  /**
+   * Remove instruction field
+   */
+  removeInstruction(index: number): void {
+    if (this.instructions.length > 1) {
+      this.instructions.removeAt(index);
+    }
+  }
+
+  /**
+   * Save recipe changes
+   */
+  protected saveRecipe(): void {
+    if (this.recipeForm.valid) {
+      this.isSaving.set(true);
+      this.errorMessage.set('');
+      this.successMessage.set('');
+
+      const currentRecipe = this.recipe();
+      if (!currentRecipe) {
+        this.errorMessage.set('No recipe data available for update');
+        this.isSaving.set(false);
+        return;
+      }
+
+      const recipeData: RecipeUpdate = {
+        recipeId: currentRecipe.recipeId,
+        title: this.recipeForm.value.title,
+        chef: this.recipeForm.value.chef,
+        ingredients: this.recipeForm.value.ingredients.filter((ing: string) => ing.trim() !== ''),
+        instructions: this.recipeForm.value.instructions.filter((inst: string) => inst.trim() !== ''),
+        mealType: this.recipeForm.value.mealType,
+        cuisineType: this.recipeForm.value.cuisineType,
+        prepTime: this.recipeForm.value.prepTime,
+        difficulty: this.recipeForm.value.difficulty,
+        servings: this.recipeForm.value.servings
+      };
+
+      this.recipeService.updateRecipe(currentRecipe.recipeId, recipeData).subscribe({
+        next: (response) => {
+          this.isSaving.set(false);
+          if (response.success && response.recipe) {
+            this.successMessage.set('Recipe updated successfully!');
+            this.recipe.set(response.recipe);
+            this.isEditing.set(false);
+          } else {
+            this.errorMessage.set(response.message || 'Failed to update recipe');
+          }
+        },
+        error: (error) => {
+          this.isSaving.set(false);
+          this.errorMessage.set(error.message || 'Failed to update recipe. Please try again.');
+        }
+      });
+    } else {
+      this.errorMessage.set('Please fill in all required fields correctly');
+    }
+  }
+
+  /**
+   * Check if form is valid
+   */
+  isFormValid(): boolean {
+    return this.recipeForm.valid;
+  }
+
+  /**
+   * Get validation status for a specific field
+   */
+  hasError(fieldName: string, errorType: string): boolean {
+    const field = this.recipeForm.get(fieldName);
+    return !!(field && field.hasError(errorType) && (field.dirty || field.touched));
+  }
+
+  /**
+   * Get validation status for array fields
+   */
+  hasArrayError(arrayName: string, index: number, errorType: string): boolean {
+    const array = this.recipeForm.get(arrayName) as any;
+    const field = array?.at(index);
+    return !!(field && field.hasError(errorType) && (field.dirty || field.touched));
   }
 
   /**

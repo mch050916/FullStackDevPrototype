@@ -10,6 +10,9 @@
       </div>
       <div class="col-md-6 text-end">
         <div class="page-actions">
+          <button class="btn btn-primary" (click)="goToDashboard()">
+            Back to Dashboard
+          </button>
           <button class="btn btn-primary" (click)="addRecipe()">
             Add Recipe
           </button>
@@ -230,13 +233,6 @@
                             title="View Recipe"
                           >
                             View
-                          </button>
-                          <button 
-                            class="btn btn-sm btn-outline-warning" 
-                            (click)="openEditModal(recipe)"
-                            title="Edit Recipe"
-                          >
-                            Edit
                           </button>
                           <button 
                             class="btn btn-sm btn-outline-danger" 

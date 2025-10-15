@@ -1,10 +1,5 @@
-<!-- Inventory Edit Modal Template -->
-<div class="modal-header">
-  <h4 class="modal-title">Edit Inventory Item</h4>
-  <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
-</div>
-
-<div class="modal-body">
+<!-- Inventory Edit Component - Content Only (No Modal Header) -->
+<div class="inventory-edit-content">
   <!-- Success Message -->
   <div *ngIf="successMessage()" class="alert alert-success" role="alert">
     {{ successMessage() }}
@@ -204,10 +199,11 @@
   </form>
 </div>
 
-<div class="modal-footer">
+<!-- Form Actions -->
+<div class="form-actions mt-4">
   <button 
     type="button" 
-    class="btn btn-secondary" 
+    class="btn btn-secondary me-2" 
     (click)="close()"
     [disabled]="isLoading()"
   >
@@ -226,4 +222,5 @@
       Update Inventory Item
     }
   </button>
+</div>
 </div>

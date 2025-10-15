@@ -17,6 +17,7 @@ export class AuthService {
   
   // Signals for reactive state management
   private currentUserSubject = new BehaviorSubject<User | null>(null);
+  private redirectUrl: string | null = null;
   
   public currentUser$ = this.currentUserSubject.asObservable();
   
@@ -213,5 +214,21 @@ export class AuthService {
       }
     }
     return null;
+  }
+
+  /**
+   * Set redirect URL for after login
+   */
+  setRedirectUrl(url: string): void {
+    this.redirectUrl = url;
+  }
+
+  /**
+   * Get and clear redirect URL
+   */
+  getRedirectUrl(): string | null {
+    const url = this.redirectUrl;
+    this.redirectUrl = null;
+    return url;
   }
 }

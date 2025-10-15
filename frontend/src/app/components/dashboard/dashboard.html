@@ -9,16 +9,6 @@
             Recipe Management Dashboard
           </h1>
         </div>
-        <div class="col-md-6 text-end">
-          <div class="user-info">
-            @if (currentUser()) {
-              <span class="user-name me-3">{{ currentUser()?.fullname }}</span>
-              <button class="btn btn-outline-light btn-sm" (click)="logout()">
-                Logout
-              </button>
-            }
-          </div>
-        </div>
       </div>
     </div>
   </div>

@@ -3,9 +3,10 @@
  * Handles editing existing recipes with form validation
  */
 
-import { Component, inject, signal, output } from '@angular/core';
+import { Component, inject, signal, output, OnInit, computed } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RecipeService } from '../../services/recipe.service';
 import { AuthService } from '../../services/auth.service';
 import { Recipe, RecipeUpdate } from '../../models/recipe';
@@ -18,7 +19,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
   templateUrl: './recipe-edit.html',
   styleUrl: './recipe-edit.css'
 })
-export class RecipeEditComponent {
+export class RecipeEditComponent implements OnInit {
   // Input properties - using regular input for modal usage
   recipe: Recipe | null = null;
   
@@ -31,28 +32,57 @@ export class RecipeEditComponent {
   errorMessage = signal('');
   successMessage = signal('');
 
+  // Computed signals for route-based usage
+  protected readonly recipeId = computed(() => this.route.snapshot.paramMap.get('id'));
+  protected readonly isModalMode = computed(() => this.recipe !== null);
+
   // Injected services
   private formBuilder = inject(FormBuilder);
   private recipeService = inject(RecipeService);
   private authService = inject(AuthService);
-  private activeModal = inject(NgbActiveModal);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private activeModal = inject(NgbActiveModal, { optional: true });
 
   constructor() {
     this.recipeForm = this.createForm();
   }
 
   ngOnInit() {
-    // Populate form with existing recipe data
+    // Check if we're in modal mode (recipe passed as input) or route mode (recipe ID in route)
     if (this.recipe) {
+      // Modal mode - recipe data already provided
       this.populateForm();
     } else {
-      // If recipe is not set yet, wait a bit and try again
-      setTimeout(() => {
-        if (this.recipe) {
-          this.populateForm();
-        }
-      }, 100);
+      // Route mode - fetch recipe data based on route parameter
+      const recipeId = this.recipeId();
+      if (recipeId) {
+        this.loadRecipe(recipeId);
+      } else {
+        this.errorMessage.set('Recipe ID not provided');
+      }
     }
+  }
+
+  /**
+   * Load recipe by ID (for route-based usage)
+   */
+  private loadRecipe(recipeId: string): void {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+
+    this.recipeService.getRecipeById(recipeId).subscribe({
+      next: (recipe) => {
+        this.recipe = recipe;
+        this.populateForm();
+        this.isLoading.set(false);
+      },
+      error: (error) => {
+        this.isLoading.set(false);
+        this.errorMessage.set('Failed to load recipe. Please try again.');
+        console.error('Recipe load error:', error);
+      }
+    });
   }
 
   /**
@@ -210,10 +240,19 @@ export class RecipeEditComponent {
           if (response.success && response.recipe) {
             this.successMessage.set('Recipe updated successfully!');
             this.recipeUpdated.emit(response.recipe);
-            // Close modal after a short delay
-            setTimeout(() => {
-              this.activeModal.close('updated');
-            }, 1500);
+            
+            // Handle different modes
+            if (this.isModalMode()) {
+              // Modal mode - close modal after a short delay
+              setTimeout(() => {
+                this.activeModal?.close('updated');
+              }, 1500);
+            } else {
+              // Route mode - navigate back to recipe detail after a short delay
+              setTimeout(() => {
+                this.router.navigate(['/recipes', this.recipe?.recipeId]);
+              }, 1500);
+            }
           } else {
             this.errorMessage.set(response.message || 'Failed to update recipe');
           }
@@ -229,10 +268,16 @@ export class RecipeEditComponent {
   }
 
   /**
-   * Close modal without saving
+   * Close modal without saving or navigate back
    */
   onCancel(): void {
-    this.activeModal.dismiss('cancelled');
+    if (this.isModalMode()) {
+      // Modal mode - dismiss modal
+      this.activeModal?.dismiss('cancelled');
+    } else {
+      // Route mode - navigate back to recipe detail
+      this.router.navigate(['/recipes', this.recipe?.recipeId]);
+    }
   }
 
   /**
@@ -257,5 +302,21 @@ export class RecipeEditComponent {
     const array = this.recipeForm.get(arrayName) as any;
     const field = array?.at(index);
     return !!(field && field.hasError(errorType) && (field.dirty || field.touched));
+  }
+
+  /**
+   * Navigate back to recipe detail (for route mode)
+   */
+  protected goBackToRecipe(): void {
+    if (this.recipe?.recipeId) {
+      this.router.navigate(['/recipes', this.recipe.recipeId]);
+    }
+  }
+
+  /**
+   * Navigate to dashboard
+   */
+  protected goToDashboard(): void {
+    this.router.navigate(['/dashboard']);
   }
 }

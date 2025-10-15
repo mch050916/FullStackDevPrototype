@@ -4,6 +4,7 @@
  */
 
 import { Routes } from '@angular/router';
+import { AuthGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   // Default route - redirect to login when accessing root path
@@ -27,10 +28,11 @@ export const routes: Routes = [
     loadComponent: () => import('./components/logout/logout').then(m => m.LogoutComponent)
   },
   
-  // Routes with header and footer
+  // Protected routes with header and footer
   {
     path: '',
     loadComponent: () => import('./components/layout/layout').then(m => m.LayoutComponent),
+    canActivate: [AuthGuard], // Protect all child routes
     children: [
       {
         path: 'dashboard',
@@ -63,7 +65,7 @@ export const routes: Routes = [
     ]
   },
   
-  // Not found routes - 404 page (catches all unmatched routes)
+  // Not found routes - 404 page
   {
     path: '**',
     loadComponent: () => import('./components/not-found/not-found').then(m => m.NotFoundComponent)

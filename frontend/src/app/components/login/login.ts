@@ -62,9 +62,13 @@ export class LoginComponent {
         next: (response) => {
           this.isLoading.set(false);
           if (response.success) {
-            this.successMessage.set('Login successful! Redirecting to dashboard...');
+            this.successMessage.set('Login successful! Redirecting ...');
+            
+            // Get redirect URL or default to dashboard
+            const redirectUrl = this.authService.getRedirectUrl() || '/dashboard';
+            
             setTimeout(() => {
-              this.router.navigate(['/dashboard']);
+              this.router.navigate([redirectUrl]);
             }, 1500);
           } else {
             this.errorMessage.set(response.message);

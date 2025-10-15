@@ -2,7 +2,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
   <div class="container-fluid">
     <!-- Logo -->
-    <a class="navbar-brand d-flex align-items-center" (click)="navigateTo('/dashboard')" style="cursor: pointer;">
+    <a class="navbar-brand d-flex align-items-center" routerLink="/dashboard">
       <img src="Logo.svg" alt="CloudKitchen Pro" class="navbar-logo me-2">
       <span class="brand-text">CloudKitchen Pro</span>
     </a>
@@ -30,9 +30,9 @@
         <li class="nav-item">
           <a 
             class="nav-link" 
-            (click)="navigateTo('/dashboard')"
-            [class.active]="router.url === '/dashboard'"
-            style="cursor: pointer;"
+            routerLink="/dashboard" 
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{exact: true}"
           >
             Home
           </a>
@@ -42,9 +42,8 @@
         <li class="nav-item">
           <a 
             class="nav-link" 
-            (click)="navigateTo('/recipes')"
-            [class.active]="router.url.startsWith('/recipes')"
-            style="cursor: pointer;"
+            routerLink="/recipes" 
+            routerLinkActive="active"
           >
             Recipes
           </a>
@@ -54,9 +53,8 @@
         <li class="nav-item">
           <a 
             class="nav-link" 
-            (click)="navigateTo('/inventory')"
-            [class.active]="router.url.startsWith('/inventory')"
-            style="cursor: pointer;"
+            routerLink="/inventory" 
+            routerLinkActive="active"
           >
             Inventory
           </a>
@@ -86,8 +84,8 @@
           <li class="nav-item">
             <a 
               class="nav-link" 
-              (click)="navigateTo('/login')"
-              style="cursor: pointer;"
+              routerLink="/login"
+              routerLinkActive="active"
             >
               Login
             </a>
@@ -95,8 +93,8 @@
           <li class="nav-item">
             <a 
               class="nav-link" 
-              (click)="navigateTo('/register')"
-              style="cursor: pointer;"
+              routerLink="/register"
+              routerLinkActive="active"
             >
               Register
             </a>

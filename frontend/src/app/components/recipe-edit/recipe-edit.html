@@ -1,10 +1,71 @@
-<!-- Recipe Edit Modal -->
-<div class="modal-header">
-  <h4 class="modal-title">Edit Recipe</h4>
-  <button type="button" class="btn-close" aria-label="Close" (click)="onCancel()"></button>
-</div>
+<!-- Recipe Edit Component - Works as both modal and standalone page -->
+@if (isModalMode()) {
+  <!-- Modal Mode -->
+  <div class="modal-header">
+    <h4 class="modal-title">Edit Recipe</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="onCancel()"></button>
+  </div>
+  <div class="modal-body">
+    <ng-container [ngTemplateOutlet]="editForm"></ng-container>
+  </div>
+  <div class="modal-footer">
+    <ng-container [ngTemplateOutlet]="editButtons"></ng-container>
+  </div>
+} @else {
+  <!-- Page Mode -->
+  <div class="container-fluid py-4">
+    <div class="row">
+      <div class="col-12">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="mb-1">Edit Recipe</h2>
+            <p class="text-muted mb-0">Update your recipe details</p>
+          </div>
+          <div class="page-actions">
+            <button 
+              class="btn btn-secondary me-2" 
+              (click)="goToDashboard()"
+              title="Back to Dashboard"
+            >
+              Back to Dashboard
+            </button>
+            <button 
+              class="btn btn-outline-secondary" 
+              (click)="goBackToRecipe()"
+              title="Back to Recipe"
+            >
+              Back to Recipe
+            </button>
+          </div>
+        </div>
 
-<div class="modal-body">
+        <!-- Loading State -->
+        @if (isLoading()) {
+          <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted">Loading recipe data...</p>
+          </div>
+        } @else {
+          <!-- Edit Form -->
+          <div class="card">
+            <div class="card-body">
+              <ng-container [ngTemplateOutlet]="editForm"></ng-container>
+            </div>
+            <div class="card-footer">
+              <ng-container [ngTemplateOutlet]="editButtons"></ng-container>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Shared Form Template -->
+<ng-template #editForm>
   <!-- Success Message -->
   @if (successMessage()) {
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -221,9 +282,10 @@
       </div>
     </div>
   </form>
-</div>
+</ng-template>
 
-<div class="modal-footer">
+<!-- Shared Buttons Template -->
+<ng-template #editButtons>
   <button 
     type="button" 
     class="btn btn-success" 
@@ -239,4 +301,4 @@
   <button type="button" class="btn btn-danger" (click)="onCancel()">
     Cancel
   </button>
-</div>
+</ng-template>

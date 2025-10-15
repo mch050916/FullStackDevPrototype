@@ -10,7 +10,6 @@ import { Router } from '@angular/router';
 import { RecipeService } from '../../services/recipe.service';
 import { Recipe, RecipeSummary } from '../../models/recipe';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { RecipeEditComponent } from '../recipe-edit/recipe-edit';
 
 @Component({
   selector: 'app-recipe-list',
@@ -296,28 +295,6 @@ export class RecipeListComponent implements OnInit {
     return this.filteredRecipes().filter(r => r.difficulty === 'Easy').length;
   }
 
-  /**
-   * Open edit recipe modal
-   */
-  protected openEditModal(recipe: Recipe): void {
-    const modalRef = this.modalService.open(RecipeEditComponent, {
-      size: 'lg',
-      ariaLabelledBy: 'modal-basic-title'
-    });
-
-    // Pass recipe data to the modal
-    modalRef.componentInstance.recipe = recipe;
-
-    // Handle modal result
-    modalRef.result.then((result) => {
-      if (result === 'updated') {
-        // If the recipe was updated, refresh the list
-        this.loadRecipes();
-      }
-    }).catch((error) => {
-      console.log('Edit modal dismissed:', error);
-    });
-  }
 
   /**
    * Open delete confirmation modal

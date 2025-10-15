@@ -6,18 +6,42 @@
       <div class="row align-items-center">
         <div class="col-md-8">
           <h1 class="recipe-detail-title">
-            Recipe Details
+            @if (isEditing()) {
+              Edit Recipe
+            } @else {
+              Recipe Details
+            }
           </h1>
-          <p class="recipe-detail-subtitle">View and manage your recipe</p>
+          <p class="recipe-detail-subtitle">
+            @if (isEditing()) {
+              Update your recipe information
+            } @else {
+              View and manage your recipe
+            }
+          </p>
         </div>
         <div class="col-md-4 text-end">
           <div class="recipe-actions">
-            <button class="btn btn-outline-light me-2" (click)="goBack()">
-              Back
-            </button>
-            <button class="btn btn-outline-light" (click)="goToDashboard()">
-              Dashboard
-            </button>
+            @if (isEditing()) {
+              <button class="btn btn-success me-2" (click)="saveRecipe()" [disabled]="isSaving() || !isFormValid()">
+                @if (isSaving()) {
+                  <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                  Saving...
+                } @else {
+                  Save Changes
+                }
+              </button>
+              <button class="btn btn-danger" (click)="editRecipe()" [disabled]="isSaving()">
+                Cancel
+              </button>
+            } @else {
+              <button class="btn btn-outline-light me-2" (click)="goBack()">
+                Back
+              </button>
+              <button class="btn btn-outline-light" (click)="goToDashboard()">
+                Dashboard
+              </button>
+            }
           </div>
         </div>
       </div>
@@ -26,6 +50,14 @@
 
   <!-- Main Content -->
   <div class="container-fluid mt-4">
+    <!-- Success Message -->
+    @if (successMessage()) {
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ successMessage() }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    }
+
     <!-- Error Message -->
     @if (errorMessage()) {
       <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -47,235 +79,415 @@
       <div class="row">
         <!-- Recipe Information -->
         <div class="col-lg-8">
-          <!-- Recipe Header Card -->
-          <div class="card recipe-header-card">
-            <div class="card-body">
-              <div class="row align-items-center">
-                <div class="col-md-8">
-                  <h2 class="recipe-title">{{ recipe()?.title }}</h2>
-                  <p class="recipe-chef">
-                    Created by {{ recipe()?.chef }}
-                  </p>
-                  <div class="recipe-badges">
-                    <span [class]="getMealTypeBadgeClass(recipe()?.mealType || '')">{{ recipe()?.mealType }}</span>
-                    <span [class]="getCuisineTypeBadgeClass(recipe()?.cuisineType || '')">{{ recipe()?.cuisineType }}</span>
-                    <span [class]="getDifficultyBadgeClass(recipe()?.difficulty || '')">{{ recipe()?.difficulty }}</span>
+          @if (isEditing()) {
+            <!-- Edit Form -->
+            <form [formGroup]="recipeForm" (ngSubmit)="saveRecipe()">
+              <!-- Recipe Header Card -->
+              <div class="card recipe-header-card">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label for="title" class="form-label">Recipe Title</label>
+                      <input 
+                        type="text" 
+                        class="form-control" 
+                        id="title"
+                        formControlName="title"
+                        placeholder="Enter recipe title">
+                      @if (hasError('title', 'required')) {
+                        <div class="invalid-feedback d-block">Recipe title is required</div>
+                      }
+                      @if (hasError('title', 'minlength')) {
+                        <div class="invalid-feedback d-block">Title must be at least 3 characters</div>
+                      }
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="chef" class="form-label">Chef Name</label>
+                      <input 
+                        type="text" 
+                        class="form-control" 
+                        id="chef"
+                        formControlName="chef"
+                        placeholder="Enter chef name">
+                      @if (hasError('chef', 'required')) {
+                        <div class="invalid-feedback d-block">Chef name is required</div>
+                      }
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-4 mb-3">
+                      <label for="mealType" class="form-label">Meal Type</label>
+                      <select class="form-select" id="mealType" formControlName="mealType">
+                        <option value="">Select meal type</option>
+                        <option value="Breakfast">Breakfast</option>
+                        <option value="Lunch">Lunch</option>
+                        <option value="Dinner">Dinner</option>
+                        <option value="Snack">Snack</option>
+                        <option value="Dessert">Dessert</option>
+                      </select>
+                      @if (hasError('mealType', 'required')) {
+                        <div class="invalid-feedback d-block">Meal type is required</div>
+                      }
+                    </div>
+                    <div class="col-md-4 mb-3">
+                      <label for="cuisineType" class="form-label">Cuisine Type</label>
+                      <select class="form-select" id="cuisineType" formControlName="cuisineType">
+                        <option value="">Select cuisine type</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Chinese">Chinese</option>
+                        <option value="Mexican">Mexican</option>
+                        <option value="Indian">Indian</option>
+                        <option value="American">American</option>
+                        <option value="French">French</option>
+                        <option value="Japanese">Japanese</option>
+                        <option value="Thai">Thai</option>
+                        <option value="Mediterranean">Mediterranean</option>
+                        <option value="Other">Other</option>
+                      </select>
+                      @if (hasError('cuisineType', 'required')) {
+                        <div class="invalid-feedback d-block">Cuisine type is required</div>
+                      }
+                    </div>
+                    <div class="col-md-4 mb-3">
+                      <label for="difficulty" class="form-label">Difficulty</label>
+                      <select class="form-select" id="difficulty" formControlName="difficulty">
+                        <option value="">Select difficulty</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                      </select>
+                      @if (hasError('difficulty', 'required')) {
+                        <div class="invalid-feedback d-block">Difficulty is required</div>
+                      }
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label for="prepTime" class="form-label">Prep Time (minutes)</label>
+                      <input 
+                        type="number" 
+                        class="form-control" 
+                        id="prepTime"
+                        formControlName="prepTime"
+                        min="1" 
+                        max="480">
+                      @if (hasError('prepTime', 'required')) {
+                        <div class="invalid-feedback d-block">Prep time is required</div>
+                      }
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="servings" class="form-label">Servings</label>
+                      <input 
+                        type="number" 
+                        class="form-control" 
+                        id="servings"
+                        formControlName="servings"
+                        min="1" 
+                        max="20">
+                      @if (hasError('servings', 'required')) {
+                        <div class="invalid-feedback d-block">Servings is required</div>
+                      }
+                    </div>
                   </div>
                 </div>
-                <div class="col-md-4 text-end">
-                  <div class="recipe-stats">
-                    <div class="stat-item">
-                      <div class="stat-content">
-                        <div class="stat-value">{{ formatPrepTime(recipe()?.prepTime || 0) }}</div>
-                        <div class="stat-label">Prep Time</div>
+              </div>
+
+              <!-- Ingredients Section -->
+              <div class="card ingredients-card mt-4">
+                <div class="card-header">
+                  <h5 class="card-title mb-0">Ingredients</h5>
+                </div>
+                <div class="card-body">
+                  <div formArrayName="ingredients">
+                    @for (ingredient of ingredients.controls; track $index) {
+                      <div class="input-group mb-2">
+                        <span class="input-group-text">{{ $index + 1 }}</span>
+                        <input 
+                          type="text" 
+                          class="form-control" 
+                          [formControlName]="$index"
+                          placeholder="Enter ingredient">
+                        <button 
+                          type="button" 
+                          class="btn btn-outline-danger" 
+                          (click)="removeIngredient($index)"
+                          [disabled]="ingredients.length <= 1">
+                          Delete
+                        </button>
+                      </div>
+                      @if (hasArrayError('ingredients', $index, 'required')) {
+                        <div class="invalid-feedback d-block">Ingredient is required</div>
+                      }
+                    }
+                  </div>
+                  <button type="button" class="btn btn-outline-primary btn-sm" (click)="addIngredient()">
+                    Add Ingredient
+                  </button>
+                </div>
+              </div>
+
+              <!-- Instructions Section -->
+              <div class="card instructions-card mt-4">
+                <div class="card-header">
+                  <h5 class="card-title mb-0">Instructions</h5>
+                </div>
+                <div class="card-body">
+                  <div formArrayName="instructions">
+                    @for (instruction of instructions.controls; track $index) {
+                      <div class="mb-2">
+                        <div class="input-group">
+                          <span class="input-group-text">{{ $index + 1 }}</span>
+                          <textarea 
+                            class="form-control instruction-textarea" 
+                            [formControlName]="$index"
+                            rows="2"
+                            placeholder="Enter instruction step"></textarea>
+                          <button 
+                            type="button" 
+                            class="btn btn-outline-danger" 
+                            (click)="removeInstruction($index)"
+                            [disabled]="instructions.length <= 1">
+                            Delete
+                          </button>
+                        </div>
+                        @if (hasArrayError('instructions', $index, 'required')) {
+                          <div class="invalid-feedback d-block">Instruction is required</div>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <button type="button" class="btn btn-outline-primary btn-sm" (click)="addInstruction()">
+                    Add Instruction
+                  </button>
+                </div>
+              </div>
+            </form>
+          } @else {
+            <!-- View Mode -->
+            <!-- Recipe Header Card -->
+            <div class="card recipe-header-card">
+              <div class="card-body">
+                <div class="row align-items-center">
+                  <div class="col-md-8">
+                    <h2 class="recipe-title">{{ recipe()?.title }}</h2>
+                    <p class="recipe-chef">
+                      Created by {{ recipe()?.chef }}
+                    </p>
+                    <div class="recipe-badges">
+                      <span [class]="getMealTypeBadgeClass(recipe()?.mealType || '')">{{ recipe()?.mealType }}</span>
+                      <span [class]="getCuisineTypeBadgeClass(recipe()?.cuisineType || '')">{{ recipe()?.cuisineType }}</span>
+                      <span [class]="getDifficultyBadgeClass(recipe()?.difficulty || '')">{{ recipe()?.difficulty }}</span>
+                    </div>
+                  </div>
+                  <div class="col-md-4 text-end">
+                    <div class="recipe-stats">
+                      <div class="stat-item">
+                        <div class="stat-content">
+                          <div class="stat-value">{{ formatPrepTime(recipe()?.prepTime || 0) }}</div>
+                          <div class="stat-label">Prep Time</div>
+                        </div>
+                      </div>
+                      <div class="stat-item">
+                        <div class="stat-content">
+                          <div class="stat-value">{{ recipe()?.servings }}</div>
+                          <div class="stat-label">Servings</div>
+                        </div>
                       </div>
                     </div>
-                    <div class="stat-item">
-                      <div class="stat-content">
-                        <div class="stat-value">{{ recipe()?.servings }}</div>
-                        <div class="stat-label">Servings</div>
-                      </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recipe Description -->
+            <div class="card recipe-description-card mt-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">
+                  Recipe Information
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="info-item">
+                      <strong>Meal Type:</strong>
+                      <span [class]="getMealTypeBadgeClass(recipe()?.mealType || '')">{{ recipe()?.mealType }}</span>
+                      <p class="info-description">{{ getMealTypeDescription(recipe()?.mealType || '') }}</p>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="info-item">
+                      <strong>Cuisine Type:</strong>
+                      <span [class]="getCuisineTypeBadgeClass(recipe()?.cuisineType || '')">{{ recipe()?.cuisineType }}</span>
+                      <p class="info-description">{{ getCuisineTypeDescription(recipe()?.cuisineType || '') }}</p>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="info-item">
+                      <strong>Difficulty Level:</strong>
+                      <span [class]="getDifficultyBadgeClass(recipe()?.difficulty || '')">{{ recipe()?.difficulty }}</span>
+                      <p class="info-description">{{ getDifficultyDescription(recipe()?.difficulty || '') }}</p>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="info-item">
+                      <strong>Estimated Total Time:</strong>
+                      <span class="time-estimate">{{ formatEstimatedCookingTime() }}</span>
+                      <p class="info-description">Including preparation and cooking time</p>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Recipe Description -->
-          <div class="card recipe-description-card mt-4">
-            <div class="card-header">
-              <h5 class="card-title mb-0">
-                Recipe Information
-              </h5>
-            </div>
-            <div class="card-body">
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="info-item">
-                    <strong>Meal Type:</strong>
-                    <span [class]="getMealTypeBadgeClass(recipe()?.mealType || '')">{{ recipe()?.mealType }}</span>
-                    <p class="info-description">{{ getMealTypeDescription(recipe()?.mealType || '') }}</p>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="info-item">
-                    <strong>Cuisine Type:</strong>
-                    <span [class]="getCuisineTypeBadgeClass(recipe()?.cuisineType || '')">{{ recipe()?.cuisineType }}</span>
-                    <p class="info-description">{{ getCuisineTypeDescription(recipe()?.cuisineType || '') }}</p>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="info-item">
-                    <strong>Difficulty Level:</strong>
-                    <span [class]="getDifficultyBadgeClass(recipe()?.difficulty || '')">{{ recipe()?.difficulty }}</span>
-                    <p class="info-description">{{ getDifficultyDescription(recipe()?.difficulty || '') }}</p>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="info-item">
-                    <strong>Estimated Total Time:</strong>
-                    <span class="time-estimate">{{ formatEstimatedCookingTime() }}</span>
-                    <p class="info-description">Including preparation and cooking time</p>
-                  </div>
+            <!-- Ingredients Section -->
+            <div class="card ingredients-card mt-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">
+                  Ingredients ({{ getIngredientCount() }})
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="ingredients-list">
+                  @for (ingredient of recipe()?.ingredients; track $index; let i = $index) {
+                    <div class="ingredient-item">
+                      <div class="ingredient-number">{{ i + 1 }}</div>
+                      <div class="ingredient-text">{{ ingredient }}</div>
+                    </div>
+                  }
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Ingredients Section -->
-          <div class="card ingredients-card mt-4">
-            <div class="card-header">
-              <h5 class="card-title mb-0">
-                Ingredients ({{ getIngredientCount() }})
-              </h5>
-            </div>
-            <div class="card-body">
-              <div class="ingredients-list">
-                @for (ingredient of recipe()?.ingredients; track $index; let i = $index) {
-                  <div class="ingredient-item">
-                    <div class="ingredient-number">{{ i + 1 }}</div>
-                    <div class="ingredient-text">{{ ingredient }}</div>
-                  </div>
-                }
+            <!-- Instructions Section -->
+            <div class="card instructions-card mt-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">
+                  Instructions ({{ getInstructionCount() }} steps)
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="instructions-list">
+                  @for (instruction of recipe()?.instructions; track $index; let i = $index) {
+                    <div class="instruction-item">
+                      <div class="instruction-number">{{ i + 1 }}</div>
+                      <div class="instruction-text">{{ instruction }}</div>
+                    </div>
+                  }
+                </div>
               </div>
             </div>
-          </div>
-
-          <!-- Instructions Section -->
-          <div class="card instructions-card mt-4">
-            <div class="card-header">
-              <h5 class="card-title mb-0">
-                Instructions ({{ getInstructionCount() }} steps)
-              </h5>
-            </div>
-            <div class="card-body">
-              <div class="instructions-list">
-                @for (instruction of recipe()?.instructions; track $index; let i = $index) {
-                  <div class="instruction-item">
-                    <div class="instruction-number">{{ i + 1 }}</div>
-                    <div class="instruction-text">{{ instruction }}</div>
-                  </div>
-                }
-              </div>
-            </div>
-          </div>
+          }
         </div>
 
         <!-- Recipe Actions Sidebar -->
         <div class="col-lg-4">
-          <div class="card actions-card">
-            <div class="card-header">
-              <h5 class="card-title mb-0">
-                Actions
-              </h5>
-            </div>
-            <div class="card-body">
-              <div class="d-grid gap-2">
-                <button 
-                  class="btn btn-warning"
-                  (click)="editRecipe()"
-                  [disabled]="isLoading()"
-                >
-                  Edit Recipe
-                </button>
-                
-                <button 
-                  class="btn btn-danger"
-                  (click)="deleteRecipe()"
-                  [disabled]="isLoading()"
-                >
-                  Delete Recipe
-                </button>
-                
-                <button 
-                  class="btn btn-outline-secondary"
-                  (click)="goBack()"
-                  [disabled]="isLoading()"
-                >
-                  Back to List
-                </button>
+          @if (!isEditing()) {
+            <div class="card actions-card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">
+                  Actions
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="d-grid gap-2">
+                  <button 
+                    class="btn btn-warning"
+                    (click)="editRecipe()"
+                    [disabled]="isLoading()"
+                  >
+                    Edit Recipe
+                  </button>
+                  
+                  <button 
+                    class="btn btn-danger"
+                    (click)="deleteRecipe()"
+                    [disabled]="isLoading()"
+                  >
+                    Delete Recipe
+                  </button>
+                  
+                  <button 
+                    class="btn btn-outline-secondary"
+                    (click)="goBack()"
+                    [disabled]="isLoading()"
+                  >
+                    Back to List
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Recipe Metadata -->
-          <div class="card metadata-card mt-4">
-            <div class="card-header">
-              <h5 class="card-title mb-0">
-                Recipe Details
-              </h5>
-            </div>
-            <div class="card-body">
-              <div class="metadata-list">
-                <div class="metadata-item">
-                  <strong>Recipe ID:</strong>
-                  <span class="recipe-id">{{ recipe()?.recipeId }}</span>
-                </div>
-                <div class="metadata-item">
-                  <strong>Created:</strong>
-                  <span>{{ formatDate(recipe()?.createdDate) }}</span>
-                </div>
-                <div class="metadata-item">
-                  <strong>Last Updated:</strong>
-                  <span>{{ formatDateTime(recipe()?.updatedAt || recipe()?.createdDate) }}</span>
-                </div>
-                <div class="metadata-item">
-                  <strong>Total Ingredients:</strong>
-                  <span>{{ getIngredientCount() }} items</span>
-                </div>
-                <div class="metadata-item">
-                  <strong>Total Steps:</strong>
-                  <span>{{ getInstructionCount() }} instructions</span>
+            <!-- Recipe Metadata -->
+            <div class="card metadata-card mt-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">
+                  Recipe Details
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="metadata-list">
+                  <div class="metadata-item">
+                    <strong>Recipe ID:</strong>
+                    <span class="recipe-id">{{ recipe()?.recipeId }}</span>
+                  </div>
+                  <div class="metadata-item">
+                    <strong>Created:</strong>
+                    <span>{{ formatDate(recipe()?.createdDate) }}</span>
+                  </div>
+                  <div class="metadata-item">
+                    <strong>Last Updated:</strong>
+                    <span>{{ formatDateTime(recipe()?.updatedAt || recipe()?.createdDate) }}</span>
+                  </div>
+                  <div class="metadata-item">
+                    <strong>Total Ingredients:</strong>
+                    <span>{{ getIngredientCount() }} items</span>
+                  </div>
+                  <div class="metadata-item">
+                    <strong>Total Steps:</strong>
+                    <span>{{ getInstructionCount() }} instructions</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Quick Stats -->
-          <div class="card stats-card mt-4">
-            <div class="card-header">
-              <h5 class="card-title mb-0">
-                Quick Stats
-              </h5>
-            </div>
-            <div class="card-body">
-              <div class="quick-stats">
-                <div class="quick-stat-item">
-                  <div class="quick-stat-icon">
+            <!-- Quick Stats -->
+            <div class="card stats-card mt-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">
+                  Quick Stats
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="quick-stats">
+                  <div class="quick-stat-item">
+                    <div class="quick-stat-content">
+                      <div class="quick-stat-value">{{ recipe()?.prepTime }}m</div>
+                      <div class="quick-stat-label">Prep Time</div>
+                    </div>
                   </div>
-                  <div class="quick-stat-content">
-                    <div class="quick-stat-value">{{ recipe()?.prepTime }}m</div>
-                    <div class="quick-stat-label">Prep Time</div>
+                  <div class="quick-stat-item">
+                    <div class="quick-stat-content">
+                      <div class="quick-stat-value">{{ recipe()?.servings }}</div>
+                      <div class="quick-stat-label">Servings</div>
+                    </div>
                   </div>
-                </div>
-                <div class="quick-stat-item">
-                  <div class="quick-stat-icon">
+                  <div class="quick-stat-item">
+                    <div class="quick-stat-content">
+                      <div class="quick-stat-value">{{ getIngredientCount() }}</div>
+                      <div class="quick-stat-label">Ingredients</div>
+                    </div>
                   </div>
-                  <div class="quick-stat-content">
-                    <div class="quick-stat-value">{{ recipe()?.servings }}</div>
-                    <div class="quick-stat-label">Servings</div>
-                  </div>
-                </div>
-                <div class="quick-stat-item">
-                  <div class="quick-stat-icon">
-                  </div>
-                  <div class="quick-stat-content">
-                    <div class="quick-stat-value">{{ getIngredientCount() }}</div>
-                    <div class="quick-stat-label">Ingredients</div>
-                  </div>
-                </div>
-                <div class="quick-stat-item">
-                  <div class="quick-stat-icon">
-                  </div>
-                  <div class="quick-stat-content">
-                    <div class="quick-stat-value">{{ getInstructionCount() }}</div>
-                    <div class="quick-stat-label">Steps</div>
+                  <div class="quick-stat-item">
+                    <div class="quick-stat-content">
+                      <div class="quick-stat-value">{{ getInstructionCount() }}</div>
+                      <div class="quick-stat-label">Steps</div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          }
         </div>
       </div>
     } @else {
