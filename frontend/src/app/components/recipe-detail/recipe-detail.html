@@ -342,14 +342,38 @@
 
             <!-- Ingredients Section -->
             <div class="card ingredients-card mt-4">
-              <div class="card-header">
+              <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">
                   Ingredients ({{ getIngredientCount() }})
                 </h5>
+                <div class="translation-controls">
+                  <app-language-selector #languageSelector></app-language-selector>
+                  <div class="btn-group ms-2">
+                    <button 
+                      class="btn btn-outline-primary btn-sm" 
+                      (click)="translateIngredients(languageSelector.getSelectedLanguageCode())"
+                      [disabled]="isTranslating() || !languageSelector.hasSelectedLanguage()">
+                      @if (isTranslating()) {
+                      }
+                      Translate
+                    </button>
+                    @if (showTranslation()) {
+                      <button class="btn btn-outline-secondary btn-sm" (click)="hideTranslation()">
+                        Back to English
+                      </button>
+                    }
+                  </div>
+                </div>
               </div>
               <div class="card-body">
+                @if (translationError()) {
+                  <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    {{ translationError() }}
+                  </div>
+                }
                 <div class="ingredients-list">
-                  @for (ingredient of recipe()?.ingredients; track $index; let i = $index) {
+                  @for (ingredient of getDisplayIngredients(); track $index; let i = $index) {
                     <div class="ingredient-item">
                       <div class="ingredient-number">{{ i + 1 }}</div>
                       <div class="ingredient-text">{{ ingredient }}</div>
@@ -361,18 +385,50 @@
 
             <!-- Instructions Section -->
             <div class="card instructions-card mt-4">
-              <div class="card-header">
+              <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">
                   Instructions ({{ getInstructionCount() }} steps)
                 </h5>
+                <div class="translation-controls">
+                  <app-language-selector #instructionsLanguageSelector></app-language-selector>
+                  <div class="btn-group ms-2">
+                    <button 
+                      class="btn btn-outline-primary btn-sm" 
+                      (click)="translateInstructions(instructionsLanguageSelector.getSelectedLanguageCode())"
+                      [disabled]="isTranslating() || !instructionsLanguageSelector.hasSelectedLanguage()">
+                      @if (isTranslating()) {
+                      }
+                      Translate
+                    </button>
+                    @if (showTranslation()) {
+                      <button class="btn btn-outline-secondary btn-sm" (click)="hideTranslation()">
+                        Back to English
+                      </button>
+                    }
+                  </div>
+                </div>
               </div>
               <div class="card-body">
+                @if (translationError()) {
+                  <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    {{ translationError() }}
+                  </div>
+                }
                 <div class="instructions-list">
-                  @for (instruction of recipe()?.instructions; track $index; let i = $index) {
+                  @if (showTranslation() && translatedInstructions()) {
+                    <!-- Show translated instructions as a single block -->
                     <div class="instruction-item">
-                      <div class="instruction-number">{{ i + 1 }}</div>
-                      <div class="instruction-text">{{ instruction }}</div>
+                      <div class="instruction-text">{{ getDisplayInstructions() }}</div>
                     </div>
+                  } @else {
+                    <!-- Show original instructions as numbered steps -->
+                    @for (instruction of recipe()?.instructions; track $index; let i = $index) {
+                      <div class="instruction-item">
+                        <div class="instruction-number">{{ i + 1 }}</div>
+                        <div class="instruction-text">{{ instruction }}</div>
+                      </div>
+                    }
                   }
                 </div>
               </div>

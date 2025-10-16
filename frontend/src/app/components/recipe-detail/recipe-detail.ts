@@ -8,12 +8,14 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { RecipeService } from '../../services/recipe.service';
 import { AuthService } from '../../services/auth.service';
+import { TranslationService } from '../../services/translation.service';
 import { Recipe, RecipeUpdate } from '../../models/recipe';
+import { LanguageSelectorComponent } from '../language-selector/language-selector';
 
 @Component({
   selector: 'app-recipe-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, LanguageSelectorComponent],
   templateUrl: './recipe-detail.html',
   styleUrl: './recipe-detail.css'
 })
@@ -25,6 +27,13 @@ export class RecipeDetailComponent implements OnInit {
   protected readonly isEditing = signal(false);
   protected readonly isSaving = signal(false);
   protected readonly successMessage = signal('');
+  
+  // Translation-related signals
+  protected readonly isTranslating = signal(false);
+  protected readonly translationError = signal('');
+  protected readonly translatedInstructions = signal<string>('');
+  protected readonly translatedIngredients = signal<string[]>([]);
+  protected readonly showTranslation = signal(false);
 
   // Form for editing
   recipeForm: FormGroup;
@@ -36,6 +45,7 @@ export class RecipeDetailComponent implements OnInit {
   // Injected services
   private formBuilder = inject(FormBuilder);
   private authService = inject(AuthService);
+  private translationService = inject(TranslationService);
 
   constructor(
     private route: ActivatedRoute,
@@ -494,5 +504,114 @@ export class RecipeDetailComponent implements OnInit {
       case 'Other': return 'Unique culinary style and flavors';
       default: return 'Cuisine type not specified';
     }
+  }
+
+  // Translation methods
+  
+  /**
+   * Translate recipe instructions
+   */
+  protected translateInstructions(targetLanguage: string): void {
+    const currentRecipe = this.recipe();
+    if (!currentRecipe || !currentRecipe.instructions || currentRecipe.instructions.length === 0) {
+      return;
+    }
+
+    this.isTranslating.set(true);
+    this.translationError.set('');
+
+    // Join instructions into a single string for translation
+    const instructionsText = currentRecipe.instructions.join('\n\n');
+    this.translationService.translateRecipe(instructionsText, targetLanguage)
+      .subscribe({
+        next: (response) => {
+          this.isTranslating.set(false);
+          if (response.success) {
+            this.translatedInstructions.set(response.translatedText);
+            this.showTranslation.set(true);
+          } else {
+            this.translationError.set(response.error || 'Translation failed');
+          }
+        },
+        error: (error) => {
+          this.isTranslating.set(false);
+          this.translationError.set('Translation service temporarily unavailable');
+          console.error('Translation error:', error);
+        }
+      });
+  }
+
+  /**
+   * Translate recipe ingredients
+   */
+  protected translateIngredients(targetLanguage: string): void {
+    const currentRecipe = this.recipe();
+    if (!currentRecipe || !currentRecipe.ingredients || currentRecipe.ingredients.length === 0) {
+      return;
+    }
+
+    this.isTranslating.set(true);
+    this.translationError.set('');
+
+    this.translationService.translateIngredients(currentRecipe.ingredients, targetLanguage)
+      .subscribe({
+        next: (response) => {
+          this.isTranslating.set(false);
+          if (response.success) {
+            this.translatedIngredients.set(response.translatedIngredients);
+            this.showTranslation.set(true);
+          } else {
+            this.translationError.set(response.error || 'Ingredients translation failed');
+          }
+        },
+        error: (error) => {
+          this.isTranslating.set(false);
+          this.translationError.set('Ingredients translation service temporarily unavailable');
+          console.error('Ingredients translation error:', error);
+        }
+      });
+  }
+
+  /**
+   * Translate both instructions and ingredients
+   */
+  protected translateRecipe(targetLanguage: string): void {
+    this.translateInstructions(targetLanguage);
+    this.translateIngredients(targetLanguage);
+  }
+
+  /**
+   * Hide translation and show original text
+   */
+  protected hideTranslation(): void {
+    this.showTranslation.set(false);
+    this.translatedInstructions.set('');
+    this.translatedIngredients.set([]);
+    this.translationError.set('');
+  }
+
+  /**
+   * Get display instructions (translated or original)
+   */
+  protected getDisplayInstructions(): string {
+    if (this.showTranslation() && this.translatedInstructions()) {
+      return this.translatedInstructions();
+    }
+    
+    const currentRecipe = this.recipe();
+    if (currentRecipe && currentRecipe.instructions) {
+      return currentRecipe.instructions.join('\n\n');
+    }
+    
+    return '';
+  }
+
+  /**
+   * Get display ingredients (translated or original)
+   */
+  protected getDisplayIngredients(): string[] {
+    return this.showTranslation() && this.translatedIngredients().length > 0
+      ? this.translatedIngredients()
+      : this.recipe()?.ingredients || [];
   }
 }

@@ -3,6 +3,9 @@
  * Main application entry point
  */
 
+// api key for hd task 2
+require('dotenv').config();
+
 const express = require('express');
 const path = require('path');
 const mongoose = require('mongoose');
@@ -23,6 +26,7 @@ const recipeRoutes = require('./routes/recipeRoutes');
 const inventoryRoutes = require('./routes/inventoryRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const errorRoutes = require('./routes/errorRoutes');
+const translationRoutes = require('./routes/translationRoutes');
 
 // Import middleware
 const { makeUserDataAvailable } = require('./middleware/auth');
@@ -35,7 +39,7 @@ connectToMongoDB();
 
 // Middleware
 app.use(cors({
-  origin: 'http://localhost:4200', // Allow Angular frontend
+  origin: ['http://localhost:4200', 'http://118.139.70.153:4200'], // Allow Angular frontend
   credentials: true 
 }));
 app.use(express.json());
@@ -56,9 +60,11 @@ app.use('/', authRoutes);
 app.use('/', recipeRoutes);
 app.use('/', inventoryRoutes);
 app.use('/', reportRoutes);
+app.use('/', translationRoutes);
 app.use('/', errorRoutes);
 
 // Start server
-app.listen(PORT, () => {
-    console.log(`CloudKitchen Pro server running on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`CloudKitchen Pro server running on http://0.0.0.0:${PORT}`);
+    console.log(`External access: http://118.139.70.153:${PORT}`);
 }); 

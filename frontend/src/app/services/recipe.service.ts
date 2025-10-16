@@ -12,7 +12,7 @@ import { AuthService } from './auth.service';
   providedIn: 'root'
 })
 export class RecipeService {
-  private readonly API_BASE_URL = 'http://localhost:8080';
+  private readonly API_BASE_URL = 'http://118.139.70.153:8080';
   private readonly STUDENT_ID = '33413126';
   
   // Signals for reactive state management
@@ -303,19 +303,41 @@ export class RecipeService {
    * Get recipe by ID
    */
   getRecipeById(recipeId: string): Observable<Recipe> {
-    // For now, return test data from sampleData
-    const testRecipes = this.getTestRecipes();
-
-    const recipe = testRecipes.find(r => r.recipeId === recipeId);
-    if (recipe) {
+    // First check if we have the recipe in our current data
+    const currentRecipes = this.recipesSubject.value;
+    const existingRecipe = currentRecipes.find(r => r.recipeId === recipeId);
+    
+    if (existingRecipe) {
       this.isLoading.set(false);
       this.errorMessage.set('');
-      return of(recipe);
-    } else {
-      this.isLoading.set(false);
-      this.errorMessage.set('Recipe not found.');
-      throw new Error('Recipe not found');
+      return of(existingRecipe);
     }
+    
+    // If not found in current data, try to load from API
+    const currentUserId = this.authService.getCurrentUserId();
+    if (!currentUserId) {
+      this.isLoading.set(false);
+      this.errorMessage.set('User not authenticated');
+      throw new Error('User not authenticated');
+    }
+    
+    return this.http.get<Recipe>(`${this.API_BASE_URL}/api/recipe-${this.STUDENT_ID}/${recipeId}?userId=${currentUserId}`)
+      .pipe(
+        catchError(error => {
+          console.error('Error loading recipe by ID:', error);
+          this.errorMessage.set('Failed to load recipe');
+          this.isLoading.set(false);
+          
+          // Fallback to test data
+          const testRecipes = this.getTestRecipes();
+          const testRecipe = testRecipes.find(r => r.recipeId === recipeId);
+          if (testRecipe) {
+            return of(testRecipe);
+          }
+          
+          throw new Error('Recipe not found');
+        })
+      );
   }
 
   /**

@@ -32,7 +32,7 @@ export interface DashboardData {
   providedIn: 'root'
 })
 export class DashboardService {
-  private readonly API_BASE_URL = 'http://localhost:8080';
+  private readonly API_BASE_URL = 'http://118.139.70.153:8080';
   private readonly STUDENT_ID = '33413126';
   
   // Signals for reactive state management

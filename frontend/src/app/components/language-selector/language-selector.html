@@ -1,0 +1,36 @@
+<!-- Language Selector Component -->
+<div class="language-selector">
+  <div class="dropdown" [class.show]="isOpen()">
+    <button 
+      class="btn btn-outline-primary dropdown-toggle" 
+      type="button" 
+      (click)="toggleDropdown()"
+      [class.active]="isOpen()"
+      aria-expanded="false"
+      aria-haspopup="true">
+      {{ selectedLanguageName() }}
+    </button>
+    
+    <div class="dropdown-menu" [class.show]="isOpen()" (click)="$event.stopPropagation()">
+      <h6 class="dropdown-header">
+        Select Language
+      </h6>
+      
+      @if (filteredLanguages() && getLanguageKeys().length > 0) {
+        @for (language of filteredLanguages() | keyvalue; track language.key) {
+          <button 
+            class="dropdown-item" 
+            type="button"
+            (click)="selectLanguage(language.key)"
+            [class.active]="selectedLanguage() === language.key">
+            {{ language.value }}
+          </button>
+        }
+      } @else {
+        <div class="dropdown-item-text text-muted">
+          No languages available
+        </div>
+      }
+    </div>
+  </div>
+</div>
