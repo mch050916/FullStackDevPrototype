@@ -1,0 +1,421 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T23:30:00Z",
+  "title": "Design System: CloudKitchen Pro",
+  "extensions": {
+    "colorMeta": {
+      "fire": {
+        "role": "primary",
+        "displayName": "Pass Fire",
+        "tonalRamp": [
+          "oklch(15% 0.186 32.5)",
+          "oklch(25% 0.186 32.5)",
+          "oklch(35% 0.186 32.5)",
+          "oklch(47% 0.186 32.5)",
+          "oklch(60% 0.186 32.5)",
+          "oklch(72% 0.186 32.5)",
+          "oklch(84% 0.186 32.5)",
+          "oklch(95% 0.186 32.5)"
+        ]
+      },
+      "fire-ink": {
+        "role": "primary",
+        "displayName": "Stamp Red",
+        "tonalRamp": [
+          "oklch(15% 0.170 32.4)",
+          "oklch(25% 0.170 32.4)",
+          "oklch(35% 0.170 32.4)",
+          "oklch(47% 0.170 32.4)",
+          "oklch(60% 0.170 32.4)",
+          "oklch(72% 0.170 32.4)",
+          "oklch(84% 0.170 32.4)",
+          "oklch(95% 0.170 32.4)"
+        ]
+      },
+      "tick": {
+        "role": "secondary",
+        "displayName": "Ticket Green",
+        "tonalRamp": [
+          "oklch(15% 0.107 153.7)",
+          "oklch(25% 0.107 153.7)",
+          "oklch(35% 0.107 153.7)",
+          "oklch(47% 0.107 153.7)",
+          "oklch(60% 0.107 153.7)",
+          "oklch(72% 0.107 153.7)",
+          "oklch(84% 0.107 153.7)",
+          "oklch(95% 0.107 153.7)"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Heat-Lamp Amber",
+        "tonalRamp": [
+          "oklch(15% 0.125 69.8)",
+          "oklch(25% 0.125 69.8)",
+          "oklch(35% 0.125 69.8)",
+          "oklch(47% 0.125 69.8)",
+          "oklch(60% 0.125 69.8)",
+          "oklch(72% 0.125 69.8)",
+          "oklch(84% 0.125 69.8)",
+          "oklch(95% 0.125 69.8)"
+        ]
+      },
+      "pass": {
+        "role": "neutral",
+        "displayName": "Pass Charcoal",
+        "tonalRamp": [
+          "oklch(15% 0.006 258.4)",
+          "oklch(25% 0.006 258.4)",
+          "oklch(35% 0.006 258.4)",
+          "oklch(47% 0.006 258.4)",
+          "oklch(60% 0.006 258.4)",
+          "oklch(72% 0.006 258.4)",
+          "oklch(84% 0.006 258.4)",
+          "oklch(95% 0.006 258.4)"
+        ]
+      },
+      "pass-deep": {
+        "role": "neutral",
+        "displayName": "Pass Deep",
+        "tonalRamp": [
+          "oklch(15% 0.005 248.0)",
+          "oklch(25% 0.005 248.0)",
+          "oklch(35% 0.005 248.0)",
+          "oklch(47% 0.005 248.0)",
+          "oklch(60% 0.005 248.0)",
+          "oklch(72% 0.005 248.0)",
+          "oklch(84% 0.005 248.0)",
+          "oklch(95% 0.005 248.0)"
+        ]
+      },
+      "pass-line": {
+        "role": "neutral",
+        "displayName": "Pass Seam",
+        "tonalRamp": [
+          "oklch(15% 0.008 255.5)",
+          "oklch(25% 0.008 255.5)",
+          "oklch(35% 0.008 255.5)",
+          "oklch(47% 0.008 255.5)",
+          "oklch(60% 0.008 255.5)",
+          "oklch(72% 0.008 255.5)",
+          "oklch(84% 0.008 255.5)",
+          "oklch(95% 0.008 255.5)"
+        ]
+      },
+      "steel": {
+        "role": "neutral",
+        "displayName": "Steel",
+        "tonalRamp": [
+          "oklch(15% 0.011 238.6)",
+          "oklch(25% 0.011 238.6)",
+          "oklch(35% 0.011 238.6)",
+          "oklch(47% 0.011 238.6)",
+          "oklch(60% 0.011 238.6)",
+          "oklch(72% 0.011 238.6)",
+          "oklch(84% 0.011 238.6)",
+          "oklch(95% 0.011 238.6)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Thermal Paper",
+        "tonalRamp": [
+          "oklch(15% 0.005 95.1)",
+          "oklch(25% 0.005 95.1)",
+          "oklch(35% 0.005 95.1)",
+          "oklch(47% 0.005 95.1)",
+          "oklch(60% 0.005 95.1)",
+          "oklch(72% 0.005 95.1)",
+          "oklch(84% 0.005 95.1)",
+          "oklch(95% 0.005 95.1)"
+        ]
+      },
+      "paper-line": {
+        "role": "neutral",
+        "displayName": "Paper Rule",
+        "tonalRamp": [
+          "oklch(15% 0.018 92.7)",
+          "oklch(25% 0.018 92.7)",
+          "oklch(35% 0.018 92.7)",
+          "oklch(47% 0.018 92.7)",
+          "oklch(60% 0.018 92.7)",
+          "oklch(72% 0.018 92.7)",
+          "oklch(84% 0.018 92.7)",
+          "oklch(95% 0.018 92.7)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(25% 0.000 89.9)",
+          "oklch(35% 0.000 89.9)",
+          "oklch(47% 0.000 89.9)",
+          "oklch(60% 0.000 89.9)",
+          "oklch(72% 0.000 89.9)",
+          "oklch(84% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "on-pass": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "tonalRamp": [
+          "oklch(15% 0.004 106.5)",
+          "oklch(25% 0.004 106.5)",
+          "oklch(35% 0.004 106.5)",
+          "oklch(47% 0.004 106.5)",
+          "oklch(60% 0.004 106.5)",
+          "oklch(72% 0.004 106.5)",
+          "oklch(84% 0.004 106.5)",
+          "oklch(95% 0.004 106.5)"
+        ]
+      },
+      "fire-hover": {
+        "role": "primary",
+        "displayName": "Flare"
+      },
+      "steel-hi": {
+        "role": "neutral",
+        "displayName": "Steel Highlight"
+      },
+      "steel-lo": {
+        "role": "neutral",
+        "displayName": "Steel Shadow"
+      },
+      "on-pass-dim": {
+        "role": "neutral",
+        "displayName": "Chalk Dim"
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Paper Shade"
+      },
+      "ink-dim": {
+        "role": "neutral",
+        "displayName": "Ink Dim"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Sign-in headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles."
+      },
+      "title": {
+        "displayName": "Sheet Title",
+        "purpose": "Uppercase titles on paper sheets over a 2px ink rule."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and UI."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, table heads, section titles."
+      },
+      "docket": {
+        "displayName": "Docket",
+        "purpose": "Printed data on dockets and ingredient lists."
+      },
+      "docket-title": {
+        "displayName": "Docket Title",
+        "purpose": "Recipe name on a docket."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "Rubber stamps and status words."
+      }
+    },
+    "shadows": [
+      {
+        "name": "docket-drop",
+        "value": "drop-shadow(0 8px 10px rgb(0 0 0 / 0.35)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.3))",
+        "purpose": "Filter on every docket so the shadow follows the torn edge."
+      },
+      {
+        "name": "sheet-lift",
+        "value": "0 10px 18px -6px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.25)",
+        "purpose": "Paper sheets (--shadow-docket)."
+      },
+      {
+        "name": "ticket-drop",
+        "value": "drop-shadow(0 14px 18px rgb(0 0 0 / 0.4))",
+        "purpose": "The large recipe ticket."
+      },
+      {
+        "name": "rail",
+        "value": "0 3px 6px rgb(0 0 0 / 0.45)",
+        "purpose": "The steel rail bar."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 2px rgb(214 69 43 / 0.35)",
+        "purpose": "Input focus on paper."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Docket hang-in and hover drop."
+      },
+      {
+        "name": "hang",
+        "value": "900ms ease-out, 70ms stagger per docket",
+        "purpose": "Dockets swing onto the rail on load; reduced-motion guarded."
+      },
+      {
+        "name": "docket-hover",
+        "value": "translate 0 3px, 200ms",
+        "purpose": "Docket pulled slightly on hover."
+      },
+      {
+        "name": "state",
+        "value": "150ms colour transitions",
+        "purpose": "Buttons and inputs."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "top-bar",
+        "value": "720px"
+      },
+      {
+        "name": "tables",
+        "value": "760px"
+      },
+      {
+        "name": "login",
+        "value": "860px"
+      },
+      {
+        "name": "sheets",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Fire Button",
+      "kind": "button",
+      "refersTo": "button-fire",
+      "description": "The one primary action per view, on charcoal or paper.",
+      "html": "<div style=\"background:#2b2d30;padding:16px\"><button class=\"ds-btn ds-btn-fire\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>New recipe</button></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid transparent;border-radius:2px;font:650 0.9rem/1 'Archivo Variable',system-ui,sans-serif;font-stretch:90%;letter-spacing:0.01em;cursor:pointer;transition:background-color 150ms,border-color 150ms,color 150ms}.ds-btn:focus-visible{outline:2px solid #d6452b;outline-offset:2px}.ds-btn svg{width:16px;height:16px}.ds-btn-fire{background:var(--fire,#d6452b);color:#fff}.ds-btn-fire:hover{background:var(--fire-hover,#e2583e)}"
+    },
+    {
+      "name": "Steel Button",
+      "kind": "button",
+      "refersTo": "button-steel",
+      "description": "Secondary action on charcoal.",
+      "html": "<div style=\"background:#2b2d30;padding:16px\"><button class=\"ds-btn ds-btn-steel\">Sign out</button></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid transparent;border-radius:2px;font:650 0.9rem/1 'Archivo Variable',system-ui,sans-serif;font-stretch:90%;letter-spacing:0.01em;cursor:pointer;transition:background-color 150ms,border-color 150ms,color 150ms}.ds-btn:focus-visible{outline:2px solid #d6452b;outline-offset:2px}.ds-btn svg{width:16px;height:16px}.ds-btn-steel{background:transparent;border-color:#5f656a;color:#f1f1ee}.ds-btn-steel:hover{border-color:#9aa1a6;background:#3b3e42}"
+    },
+    {
+      "name": "Ink and Danger Buttons",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "On-paper actions: solid ink, outline line, and danger.",
+      "html": "<div style=\"background:#fbfaf6;padding:16px;display:flex;gap:8px\"><button class=\"ds-btn ds-btn-ink\">Save</button><button class=\"ds-btn ds-btn-line\">Cancel</button><button class=\"ds-btn ds-btn-danger\">Delete</button></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid transparent;border-radius:2px;font:650 0.9rem/1 'Archivo Variable',system-ui,sans-serif;font-stretch:90%;letter-spacing:0.01em;cursor:pointer;transition:background-color 150ms,border-color 150ms,color 150ms}.ds-btn:focus-visible{outline:2px solid #d6452b;outline-offset:2px}.ds-btn svg{width:16px;height:16px}.ds-btn-ink{background:#232323;color:#fbfaf6}.ds-btn-ink:hover{background:#3a3a3a}.ds-btn-line{background:transparent;border-color:#d9d5c8;color:#232323}.ds-btn-line:hover{border-color:#232323}.ds-btn-danger{background:transparent;border-color:#d9d5c8;color:#b8361f}.ds-btn-danger:hover{border-color:#b8361f;background:#fbebe7}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled text field on paper.",
+      "html": "<div style=\"background:#fbfaf6;padding:16px\"><label class=\"ds-field\"><span>Title</span><input class=\"ds-input\" placeholder=\"Avocado toast\"></label></div>",
+      "css": ".ds-field{display:grid;gap:4px;font-family:'Archivo Variable',system-ui,sans-serif}.ds-field>span{font:700 0.78rem/1.2 'Archivo Variable',sans-serif;font-stretch:85%;letter-spacing:0.06em;text-transform:uppercase;color:#5c5a55}.ds-input{min-height:40px;padding:8px 12px;background:#fff;color:#232323;border:1px solid #d9d5c8;border-bottom:2px solid #5c5a55;border-radius:2px;font:inherit;transition:border-color 150ms}.ds-input:hover{border-bottom-color:#232323}.ds-input:focus{outline:none;border-color:#232323;box-shadow:0 0 0 2px rgb(214 69 43 / 0.35)}.ds-input::placeholder{color:#8a877f}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "Sticky charcoal bar with wordmark and text tabs; active tab underlined in fire.",
+      "html": "<nav class=\"ds-bar\"><span class=\"ds-mark\">CloudKitchen<b>Pro</b></span><a class=\"on\" href=\"#\">The pass</a><a href=\"#\">Recipes</a><a href=\"#\">Prep list</a></nav>",
+      "css": ".ds-bar{display:flex;align-items:center;gap:4px;padding:12px 24px;background:#1f2123;border-bottom:1px solid #3b3e42;font-family:'Archivo Variable',system-ui,sans-serif}.ds-mark{font:800 1.05rem/1 'Archivo Variable',sans-serif;font-stretch:70%;letter-spacing:0.04em;text-transform:uppercase;color:#f1f1ee;margin-right:28px}.ds-mark b{color:#d6452b;margin-left:3px}.ds-bar a{padding:8px 12px;text-decoration:none;color:#b6babe;font-weight:600;font-stretch:90%;border-bottom:2px solid transparent}.ds-bar a:hover{color:#f1f1ee}.ds-bar a.on{color:#f1f1ee;border-bottom-color:#d6452b}.ds-bar a:focus-visible{outline:2px solid #d6452b;outline-offset:2px}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Meal-type filters on charcoal; pressed inverts to chalk.",
+      "html": "<div class=\"ds-chips\"><button aria-pressed=\"true\">All</button><button aria-pressed=\"false\">Breakfast</button><button aria-pressed=\"false\">Lunch</button></div>",
+      "css": ".ds-chips{display:flex;gap:4px;background:#2b2d30;padding:16px}.ds-chips button{min-height:36px;padding:0 12px;border:1px solid #3b3e42;border-radius:2px;background:none;color:#b6babe;font:600 15px 'Archivo Variable',system-ui,sans-serif;cursor:pointer}.ds-chips button:hover{color:#f1f1ee;border-color:#5f656a}.ds-chips button[aria-pressed=true]{background:#f1f1ee;color:#2b2d30;border-color:#f1f1ee}.ds-chips button:focus-visible{outline:2px solid #d6452b;outline-offset:2px}"
+    },
+    {
+      "name": "Paper Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "Rectangular paper on charcoal for prep list, forms and stock tables.",
+      "html": "<div style=\"background:#2b2d30;padding:24px\"><section class=\"ds-sheet\"><h2 class=\"ds-sheet-title\"><span>Use first</span><a href=\"#\">All stock</a></h2><ul><li>Milk <span class=\"late\">Expired</span></li><li>Spinach <span class=\"soon\">2 days</span></li></ul></section></div>",
+      "css": ".ds-sheet{background:#fbfaf6;color:#232323;border-radius:2px;padding:24px;box-shadow:0 10px 18px -6px rgb(0 0 0 / 0.45),0 2px 4px rgb(0 0 0 / 0.25);font-family:'Archivo Variable',system-ui,sans-serif}.ds-sheet-title{display:flex;justify-content:space-between;margin:0 0 8px;padding-bottom:8px;border-bottom:2px solid #232323;font:800 0.95rem/1.2 'Archivo Variable',sans-serif;font-stretch:75%;letter-spacing:0.06em;text-transform:uppercase}.ds-sheet-title a{color:inherit;font-weight:500}.ds-sheet ul{list-style:none;padding:0;margin:0}.ds-sheet li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #d9d5c8;font-weight:650}.ds-sheet li span{font:700 0.7rem/1 'Martian Mono Variable',monospace;letter-spacing:0.08em;text-transform:uppercase}.late{color:#b8361f}.soon{color:#a86a00}"
+    },
+    {
+      "name": "Docket on Rail",
+      "kind": "custom",
+      "refersTo": "docket",
+      "description": "Signature: a torn thermal docket clipped under the steel rail, meta line, mono lines with ticks, and a rubber stamp.",
+      "html": "<div class=\"ds-pass\"><div class=\"ds-rail\"></div><a class=\"ds-docket\" href=\"#\"><span class=\"ds-clip\"></span><span class=\"ds-meta\"><span>Breakfast</span><span>10 min</span></span><h3>Avocado toast</h3><ul><li class=\"have\">1 ripe avocado</li><li class=\"have\">1 tomato</li><li>Lemon juice</li></ul><span class=\"ds-stamp\">83% stocked</span></a></div>",
+      "css": ".ds-pass{background:#2b2d30;padding:24px}.ds-rail{height:14px;border-radius:3px;background:#9aa1a6;border-top:1px solid #dfe2e5;box-shadow:0 3px 6px rgb(0 0 0 / 0.45);position:relative;z-index:1}.ds-docket{display:flex;flex-direction:column;gap:8px;width:240px;margin:-5px 12px 0;padding:16px 16px 31px;background:#fbfaf6;color:#232323;font:400 0.78rem/1.6 'Martian Mono Variable',ui-monospace,monospace;font-stretch:92%;text-decoration:none;filter:drop-shadow(0 8px 10px rgb(0 0 0 / 0.35)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;transition:translate 200ms cubic-bezier(0.16,1,0.3,1)}.ds-docket:hover{translate:0 3px}.ds-docket:focus-visible{outline:3px solid #d6452b;outline-offset:3px}.ds-clip{width:34px;height:8px;margin:-16px auto 0;background:#5f656a;border-radius:0 0 3px 3px}.ds-meta{display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px dashed #d9d5c8;color:#5c5a55;font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase}.ds-docket h3{margin:0;font:800 0.95rem/1.25 'Martian Mono Variable',monospace;font-stretch:85%;text-transform:uppercase}.ds-docket ul{list-style:none;padding:0;margin:0}.ds-docket li{display:grid;grid-template-columns:1.2em 1fr;color:#5c5a55}.ds-docket li::before{content:'\\00B7'}.ds-docket li.have{color:#232323}.ds-docket li.have::before{content:'\\2713';color:#2c7a4b;font-weight:700}.ds-stamp{align-self:flex-start;border:2px solid currentColor;border-radius:3px;padding:1px 8px;color:#b8361f;font:800 0.72rem/1.5 'Martian Mono Variable',monospace;letter-spacing:0.1em;text-transform:uppercase;transform:rotate(-4deg);mix-blend-mode:multiply}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ticket Rail",
+    "overview": "The app is a kitchen pass. The ground is a charcoal pass with brushed-steel rails; the content is off-white thermal paper: dockets clipped to the rail, and larger paper sheets for the prep list, forms and recipe detail. Everything printed on a docket is data, so it is set in a receipt mono; everything the cook operates (chrome, headings, forms, buttons) is set in a condensed workhorse sans. One fire red does the shouting: primary actions, stamps, urgency. Green appears only as a \"have it\" tick.\n\nDensity is working-kitchen: tight uppercase labels, dashed rule lines between rows, tabular numbers, no decorative imagery. Depth comes from paper lifting off charcoal with real drop shadows, never from tinted cards or glass. The system refuses the SaaS sidebar-plus-white-cards dashboard: there is a top bar, a rail, and paper.",
+    "keyCharacteristics": [
+      "Two materials only: charcoal pass (dark, `color-scheme: dark`) and paper (light, `color-scheme: light`).",
+      "Dockets with a zig-zag torn bottom, a steel clip at the top, and a rubber stamp.",
+      "Archivo at condensed widths for all UI; Martian Mono for printed data.",
+      "A single fire red; green reserved for stock ticks; amber only for \"soon\".",
+      "Corners stay square-ish: 2px everywhere, 3px for stamps and rail."
+    ],
+    "rules": [
+      {
+        "name": "The One Fire Rule",
+        "body": "Fire red is the only chromatic accent. On charcoal it is `fire`; on paper it is always `fire-ink`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tick Is Earned Rule",
+        "body": "Green means \"you have this in stock\" and nothing else. It never decorates.",
+        "section": "colors"
+      },
+      {
+        "name": "The Printed Data Rule",
+        "body": "If the printer would have printed it (docket lines, quantities, stamps, status words, step numbers, counts labels), it is mono. If the cook operates it, it is Archivo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Width Axis Rule",
+        "body": "Hierarchy is set by condensing Archivo (70–90%), not by adding families or weights beyond 400–800.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Lifts Rule",
+        "body": "Only paper and steel cast shadows. Charcoal surfaces (top bar, search well, chips, empty states) are separated by 1px pass-line hairlines instead.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put every list of recipes on the steel rail as dockets in one horizontally scrolling row.",
+      "Do use `fire-ink` (#b8361f), never `fire`, for red text or strokes on paper.",
+      "Do set printed data in Martian Mono and operable UI in condensed Archivo.",
+      "Do separate rows on paper with 1px dashed paper-line rules and head sections with a 2px ink rule.",
+      "Do keep one fire button per view; secondary actions are steel on charcoal or line/ink on paper.",
+      "Do wrap entrance motion in `prefers-reduced-motion: no-preference`."
+    ],
+    "donts": [
+      "Don't use a radius above 3px on anything but steel hardware.",
+      "Don't introduce a second accent hue; green and amber are status inks, not decoration.",
+      "Don't build a sidebar-plus-white-cards dashboard; the frame is a top bar, a rail, and paper.",
+      "Don't use icon fonts; icons are inline 24px-grid stroke SVGs at 2px stroke, sized 1em or 16px.",
+      "Don't put shadows on charcoal surfaces; only paper and steel lift."
+    ]
+  }
+}

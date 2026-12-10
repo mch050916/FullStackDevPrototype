@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          ".impeccable/prototypes.html"
+        ],
+        "createdAt": "2026-12-10T11:58:45.348Z",
+        "reason": "Claude: throwaway gitignored style-comparison file, not shipped"
+      }
+    ]
+  }
+}
