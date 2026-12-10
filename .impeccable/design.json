@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T23:30:00Z",
+  "generatedAt": "2026-12-10T12:14:07.972Z",
   "title": "Design System: CloudKitchen Pro",
   "extensions": {
     "colorMeta": {
@@ -360,7 +360,7 @@
       "name": "Docket on Rail",
       "kind": "custom",
       "refersTo": "docket",
-      "description": "Signature: a torn thermal docket clipped under the steel rail, meta line, mono lines with ticks, and a rubber stamp.",
+      "description": "Signature: a torn thermal docket clipped under the steel rail, meta line, mono lines with ticks, and a rubber stamp. Hung dockets cycle a slight tilt (-0.6deg, 0.9deg, -0.3deg); standalone dockets sit square.",
       "html": "<div class=\"ds-pass\"><div class=\"ds-rail\"></div><a class=\"ds-docket\" href=\"#\"><span class=\"ds-clip\"></span><span class=\"ds-meta\"><span>Breakfast</span><span>10 min</span></span><h3>Avocado toast</h3><ul><li class=\"have\">1 ripe avocado</li><li class=\"have\">1 tomato</li><li>Lemon juice</li></ul><span class=\"ds-stamp\">83% stocked</span></a></div>",
       "css": ".ds-pass{background:#2b2d30;padding:24px}.ds-rail{height:14px;border-radius:3px;background:#9aa1a6;border-top:1px solid #dfe2e5;box-shadow:0 3px 6px rgb(0 0 0 / 0.45);position:relative;z-index:1}.ds-docket{display:flex;flex-direction:column;gap:8px;width:240px;margin:-5px 12px 0;padding:16px 16px 31px;background:#fbfaf6;color:#232323;font:400 0.78rem/1.6 'Martian Mono Variable',ui-monospace,monospace;font-stretch:92%;text-decoration:none;filter:drop-shadow(0 8px 10px rgb(0 0 0 / 0.35)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;transition:translate 200ms cubic-bezier(0.16,1,0.3,1)}.ds-docket:hover{translate:0 3px}.ds-docket:focus-visible{outline:3px solid #d6452b;outline-offset:3px}.ds-clip{width:34px;height:8px;margin:-16px auto 0;background:#5f656a;border-radius:0 0 3px 3px}.ds-meta{display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px dashed #d9d5c8;color:#5c5a55;font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase}.ds-docket h3{margin:0;font:800 0.95rem/1.25 'Martian Mono Variable',monospace;font-stretch:85%;text-transform:uppercase}.ds-docket ul{list-style:none;padding:0;margin:0}.ds-docket li{display:grid;grid-template-columns:1.2em 1fr;color:#5c5a55}.ds-docket li::before{content:'\\00B7'}.ds-docket li.have{color:#232323}.ds-docket li.have::before{content:'\\2713';color:#2c7a4b;font-weight:700}.ds-stamp{align-self:flex-start;border:2px solid currentColor;border-radius:3px;padding:1px 8px;color:#b8361f;font:800 0.72rem/1.5 'Martian Mono Variable',monospace;letter-spacing:0.1em;text-transform:uppercase;transform:rotate(-4deg);mix-blend-mode:multiply}"
     }

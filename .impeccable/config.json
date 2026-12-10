@@ -1,7 +1,9 @@
 {
   "detector": {
     "ignoreRules": [],
-    "ignoreFiles": [],
+    "ignoreFiles": [
+      ".impeccable/prototypes.html"
+    ],
     "ignoreValues": [
       {
         "rule": "skipped-heading",
