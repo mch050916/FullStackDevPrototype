@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const mongoose = require('mongoose');
 const app = require('../app');
 const { suggestRecipes } = require('../routes/dashboard');
+const { rateLimit } = require('../lib/http');
 
 const DB = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/cloudkitchen-test';
 if (!new URL(DB).pathname.endsWith('-test')) throw new Error(`Refusing to drop ${DB}: test database names must end in -test`);
@@ -122,4 +123,20 @@ test('suggestRecipes ranks by how much of the recipe is in stock', () => {
   const result = suggestRecipes(recipes, stock);
   assert.deepEqual(result.map((r) => [r.title, r.score]), [['C', 100], ['A', 67]]);
   assert.deepEqual(result[1].missing, ['pancetta']);
+});
+
+test('rateLimit lets `limit` requests through per key, then answers 429', () => {
+  const limit = rateLimit({ limit: 2, windowMs: 60_000 });
+  const run = (ip) => {
+    let passed = false, status = 200, headers = {};
+    const res = { set: (k, v) => (headers[k] = v), status: (s) => ((status = s), res), json: () => res };
+    limit({ ip }, res, () => (passed = true));
+    return { passed, status, headers };
+  };
+  assert.ok(run('1.1.1.1').passed);
+  assert.ok(run('1.1.1.1').passed);
+  const blocked = run('1.1.1.1');
+  assert.equal(blocked.status, 429);
+  assert.ok(Number(blocked.headers['Retry-After']) > 0);
+  assert.ok(run('2.2.2.2').passed, 'other clients are unaffected');
 });

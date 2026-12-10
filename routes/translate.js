@@ -1,5 +1,5 @@
 const express = require('express');
-const { HttpError } = require('../lib/http');
+const { HttpError, rateLimit } = require('../lib/http');
 
 const LANGUAGES = { es: 'Spanish', zh: 'Chinese (Simplified)', ja: 'Japanese' };
 const MAX_TEXTS = 50;
@@ -20,7 +20,8 @@ function translator() {
 router.get('/languages', (req, res) => res.json(LANGUAGES));
 
 // POST { texts: string[], target: 'es' | 'zh' | 'ja' } -> { texts: string[] }, same order.
-router.post('/', async (req, res) => {
+// Each call spends Google Translate quota: 30 per user per minute.
+router.post('/', rateLimit({ limit: 30, windowMs: 60_000, key: (req) => req.user.id }), async (req, res) => {
   const { texts, target } = req.body ?? {};
   if (!LANGUAGES[target]) throw new HttpError(400, `Language must be one of: ${Object.keys(LANGUAGES).join(', ')}`);
   const valid = Array.isArray(texts) && texts.length > 0 && texts.length <= MAX_TEXTS &&

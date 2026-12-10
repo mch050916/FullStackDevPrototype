@@ -1,10 +1,14 @@
 # CloudKitchen Pro
 
+[![CI](https://github.com/mch050916/FullStackDevPrototype/actions/workflows/ci.yml/badge.svg)](https://github.com/mch050916/FullStackDevPrototype/actions/workflows/ci.yml)
+
 A recipe book and kitchen inventory in one app. It ranks your recipes by how much of each is already in your pantry, and flags what has to be used first.
 
 Started as a Monash University full-stack assignment (plain HTML, then EJS, then Angular). This version is a clean rebuild of the backend and a redesigned frontend.
 
 **Stack:** Angular 20 (standalone components, signals, zoneless) · Node.js + Express 5 · MongoDB + Mongoose 8 · installable PWA
+
+![The pass: recipes hang on a rail as dockets, ranked by what's in stock](docs/screenshots/pass.png)
 
 ## What it does
 
@@ -36,7 +40,7 @@ For a single-server setup, run `npm --prefix frontend run build`; Express then s
 npm test
 ```
 
-API tests (`test/api.test.js`) run against a throwaway database on the local MongoDB. They cover sign-up/sign-in, token checks, per-user data isolation, validation (including the purchase/expiry date rule) and the recipe-suggestion ranking.
+API tests (`test/api.test.js`) run against a throwaway database on the local MongoDB. They cover sign-up/sign-in, token checks, per-user data isolation, validation (including the purchase/expiry date rule), rate limiting and the recipe-suggestion ranking. GitHub Actions runs them, plus a production build of the frontend, on every push.
 
 ## Layout
 
@@ -72,7 +76,15 @@ All routes are under `/api` and, except `auth`, need `Authorization: Bearer <tok
 
 Errors are always `{ message }` with a 4xx/5xx status.
 
+## Screenshots
+
+| Recipes | Prep list |
+|---|---|
+| ![Recipes rail](docs/screenshots/recipes.png) | ![Prep list sorted by use-by date](docs/screenshots/prep-list.png) |
+| **Admin view** | **Mobile** |
+| ![Admin dashboard with kitchen-wide stats](docs/screenshots/admin.png) | <img src="docs/screenshots/pass-mobile.png" alt="The pass on a phone" width="260"> |
+
 ## Known limits
 
-- No rate limiting on sign-in, sign-up or translation. Don't expose a server holding a Google Translate key publicly without adding one.
+- Rate limits live in memory: 20 sign-in/sign-up attempts per IP per 15 minutes, 30 translations per user per minute. They reset on restart and aren't shared between instances.
 - Tokens are stateless (12-hour expiry). Deleting a user doesn't revoke a token they already have.
