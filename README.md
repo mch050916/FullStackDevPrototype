@@ -1,6 +1,6 @@
 # CloudKitchen Pro
 
-[![CI](https://github.com/mch050916/FullStackDevPrototype/actions/workflows/ci.yml/badge.svg)](https://github.com/mch050916/FullStackDevPrototype/actions/workflows/ci.yml)
+[![CI](https://github.com/mch050916/cloudkitchen-pro/actions/workflows/ci.yml/badge.svg)](https://github.com/mch050916/cloudkitchen-pro/actions/workflows/ci.yml)
 
 A recipe book and kitchen inventory in one app. It ranks your recipes by how much of each is already in your pantry, and flags what has to be used first.
 
