@@ -1,0 +1,19 @@
+# Render Blueprint: one free web service; the database is MongoDB Atlas (set MONGODB_URI when prompted).
+services:
+  - type: web
+    name: cloudkitchen-pro
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm ci --include=dev --prefix frontend && npm run build --prefix frontend
+    # Re-seeding on every start resets the demo accounts' data; other users' data is untouched.
+    startCommand: npm run seed && npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TOKEN_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false

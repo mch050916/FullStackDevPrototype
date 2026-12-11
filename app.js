@@ -10,6 +10,8 @@ const { HttpError, errorHandler } = require('./lib/http');
 
 const app = express();
 app.disable('x-powered-by');
+// Hosts like Render sit one proxy in front; trust it so req.ip (and the rate limits) see the real client.
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '100kb' }));
 
 const api = express.Router();

@@ -34,6 +34,13 @@ Demo accounts (password `Kitchen#2025`): `chef@cloudkitchen.test` and `admin@clo
 
 For a single-server setup, run `npm --prefix frontend run build`; Express then serves the built app at http://localhost:8080.
 
+## Deploy (Render + MongoDB Atlas, both free)
+
+1. In [MongoDB Atlas](https://www.mongodb.com/cloud/atlas), create a free cluster and a database user, allow access from `0.0.0.0/0` (Render's free plan has no fixed IP), and copy the connection string.
+2. In [Render](https://render.com), choose **New → Blueprint**, pick this repo, and paste the connection string as `MONGODB_URI` when asked. `render.yaml` sets up the build, a generated `TOKEN_SECRET`, and Node 22.
+
+The service seeds the demo accounts every time it starts, so their data resets on each deploy or wake-up. Free instances sleep after 15 idle minutes; the first request after that takes 30–60 seconds. Translation stays off until you add `GOOGLE_TRANSLATE_API_KEY` (set a budget in Google Cloud first).
+
 ## Tests
 
 ```bash
