@@ -4,6 +4,8 @@
 
 A recipe book and kitchen inventory in one app. It ranks your recipes by how much of each is already in your pantry, and flags what has to be used first.
 
+**Live demo:** https://cloudkitchen-pro.onrender.com (sign in as `chef@cloudkitchen.test` / `Kitchen#2025`; the free host sleeps when idle, so the first load can take about a minute)
+
 Started as a Monash University full-stack assignment (plain HTML, then EJS, then Angular). This version is a clean rebuild of the backend and a redesigned frontend.
 
 **Stack:** Angular 20 (standalone components, signals, zoneless) · Node.js + Express 5 · MongoDB + Mongoose 8 · installable PWA
