@@ -4,6 +4,7 @@ services:
     name: cloudkitchen-pro
     runtime: node
     plan: free
+    region: singapore # nearest free region to the Atlas cluster (Sydney)
     buildCommand: npm ci && npm ci --include=dev --prefix frontend && npm run build --prefix frontend
     # Re-seeding on every start resets the demo accounts' data; other users' data is untouched.
     startCommand: npm run seed && npm start
